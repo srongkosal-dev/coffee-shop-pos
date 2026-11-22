@@ -17,7 +17,7 @@ coffee-shop-pos/
 
 ## Features
 
-Login with roles (admin, manager, cashier) · employees and user accounts · products with photos, categories, dining tables · POS with dine-in/takeaway, discounts, split payments (cash, QR, card), change and receipt printing · order queue (pending → preparing → ready → completed, or cancelled) · ingredients, recipes and automatic stock deduction · stock adjustments and movement history · suppliers and purchases with weighted average cost · expenses · daily, monthly and yearly profit and loss reports · dashboard · audit log.
+Login with roles (admin, manager, cashier) · employees and user accounts · products with photos, categories, dining tables · POS with dine-in/takeaway, drink options (sugar level 0-125%, ice level, size, add-ons such as an extra shot), discounts, split payments (cash, QR, card), change and receipt printing · order queue (pending → preparing → ready → completed, or cancelled) · ingredients, recipes and automatic stock deduction · stock adjustments and movement history · suppliers and purchases with weighted average cost · expenses · daily, monthly and yearly profit and loss reports · dashboard · audit log.
 
 ## 1. Requirements
 
@@ -122,7 +122,7 @@ cd backend
 php artisan test
 ```
 
-77 tests cover authentication, role permissions, employees and users, products, dine-in and takeaway rules, payments and split payments, inventory deduction (2 Cappuccinos = 36 g beans + 300 ml milk), rollback when stock is short, cancelled sales returning stock, historical costs not changing, purchase receiving with weighted average cost, expenses counted once, daily/monthly/yearly reports and profit/loss, and the SQL Server schema (tables, CHECK constraints, unique keys).
+91 tests cover drink options (sugar/ice/size/add-ons and their stock effect), authentication, role permissions, employees and users, products, dine-in and takeaway rules, payments and split payments, inventory deduction (2 Cappuccinos = 36 g beans + 300 ml milk), rollback when stock is short, cancelled sales returning stock, historical costs not changing, purchase receiving with weighted average cost, expenses counted once, daily/monthly/yearly reports and profit/loss, and the SQL Server schema (tables, CHECK constraints, unique keys).
 
 Frontend checks: `npm run lint` and `npm run build`.
 
@@ -131,6 +131,7 @@ Frontend checks: `npm run lint` and `npm run build`.
 - **Dine-in** orders need a free table; **takeaway** orders never have one (also enforced by a database CHECK constraint).
 - Each sale line stores the **price at the time of sale**.
 - A sale is **paid** only when successful payments equal the total. Payments can never exceed the total. Cash records the amount received and change.
+- **Drink options** are asked in a popup when a drink is tapped. Each option can add to the price and change stock use: sugar and ice levels scale those ingredients, size scales the measured ingredients (not cups), add-ons add extra ingredients. The chosen options are copied onto the sale line, printed on the receipt and shown in sales history. Manage them under Product Options.
 - **Stock is deducted when a sale is completed**, inside one database transaction. If any ingredient is short, nothing is saved.
 - The ingredient cost at that moment is saved per sale (`sale_ingredient_usages`), so **COGS never changes later**.
 - **Cancelling** a sale voids its payments and, if it was completed, returns its stock.
@@ -146,7 +147,7 @@ All endpoints are under `/api/v1` and need `Authorization: Bearer <token>` excep
 |---|---|
 | Auth | `POST auth/login`, `GET auth/me`, `POST auth/logout` |
 | POS & sales | `GET/POST sales`, `GET sales/{id}`, `PATCH sales/{id}/status`, `POST sales/{id}/cancel`, `POST sales/{id}/payments`, `GET payments`, `GET payment-methods` |
-| Menu | `categories`, `products` (POST `products/{id}` for image upload), `dining-tables` |
+| Menu | `categories`, `products`, `modifier-groups` (drink options) (POST `products/{id}` for image upload), `dining-tables` |
 | Stock | `ingredients`, `GET/PUT products/{id}/recipe`, `POST ingredients/{id}/adjust`, `GET stock-movements` |
 | Purchasing | `suppliers`, `purchases`, `POST purchases/{id}/receive`, `POST purchases/{id}/cancel` |
 | Finance | `expenses`, `expense-categories`, `GET reports/daily?date=`, `reports/monthly?month=`, `reports/yearly?year=`, `GET dashboard` |

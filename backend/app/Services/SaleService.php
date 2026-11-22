@@ -25,8 +25,11 @@ class SaleService
         Sale::CANCELLED => [],
     ];
 
-    public function __construct(private PaymentService $payments, private InventoryService $inventory)
-    {
+    public function __construct(
+        private PaymentService $payments,
+        private InventoryService $inventory,
+        private ModifierService $modifiers,
+    ) {
     }
 
     /**
@@ -43,25 +46,34 @@ class SaleService
         $sale = DB::transaction(function () use ($data, $user) {
             $tableId = $this->checkTable($data);
 
-            // Copy the CURRENT price of every product into the sale lines.
+            // Copy the CURRENT price of every product (plus its options) into the sale lines.
             $products = Product::whereIn('id', collect($data['items'])->pluck('product_id'))->get()->keyBy('id');
             $lines = [];
+            $lineOptions = [];
             $subtotal = 0.0;
             foreach ($data['items'] as $item) {
                 $product = $products[$item['product_id']] ?? null;
                 if (! $product || ! $product->is_available) {
                     throw new BusinessRuleException(($product->name ?? 'A product').' is not available.');
                 }
+                $mods = $this->modifiers->resolve($product, $item['option_ids'] ?? []);
                 $qty = (int) $item['quantity'];
-                $lineTotal = round((float) $product->price * $qty, 2);
+                $unitPrice = round((float) $product->price + $mods['adjustment'], 2);
+                if ($unitPrice < 0) {
+                    throw new BusinessRuleException("The options make {$product->name} cost less than zero.");
+                }
+                $lineTotal = round($unitPrice * $qty, 2);
                 $subtotal += $lineTotal;
                 $lines[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'quantity' => $qty,
-                    'unit_price' => $product->price,
+                    'base_price' => $product->price,
+                    'unit_price' => $unitPrice,
                     'line_total' => $lineTotal,
+                    'options_summary' => $mods['summary'],
                 ];
+                $lineOptions[] = $mods['options'];
             }
             $subtotal = round($subtotal, 2);
             $discount = $this->discountAmount($subtotal, $data['discount_type'] ?? 'amount', (float) ($data['discount_value'] ?? 0));
@@ -80,7 +92,9 @@ class SaleService
             ]);
             // Invoice number based on the id, e.g. INV-20261122-000015
             $sale->update(['invoice_number' => 'INV-'.now()->format('Ymd').'-'.str_pad($sale->id, 6, '0', STR_PAD_LEFT)]);
-            $sale->details()->createMany($lines);
+            foreach ($sale->details()->createMany($lines) as $i => $detail) {
+                $this->modifiers->attach($detail, $lineOptions[$i]);
+            }
 
             if ($tableId) {
                 DiningTable::whereKey($tableId)->update(['status' => DiningTable::OCCUPIED]);
@@ -186,7 +200,7 @@ class SaleService
 
     public function load(Sale $sale): Sale
     {
-        return $sale->load(['details', 'payments.paymentMethod', 'diningTable', 'user', 'cancelledBy']);
+        return $sale->load(['details.modifiers', 'payments.paymentMethod', 'diningTable', 'user', 'cancelledBy']);
     }
 
     /** Dine-in needs a free, active table. Takeaway never has a table. */

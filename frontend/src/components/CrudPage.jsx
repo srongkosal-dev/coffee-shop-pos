@@ -53,6 +53,12 @@ export default function CrudPage({
         const fd = new FormData()
         Object.entries(body).forEach(([k, v]) => {
           if (v === undefined || v === null) return
+          // Arrays go as key[] entries; an empty array is sent as "" (= clear the list).
+          if (Array.isArray(v)) {
+            if (v.length === 0) fd.append(k, '')
+            v.forEach((item) => fd.append(`${k}[]`, item))
+            return
+          }
           fd.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : v)
         })
         body = fd
@@ -177,6 +183,20 @@ function renderInput(f, value, onChange, isEdit) {
           {(f.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       )
+    case 'checkboxes': {
+      const list = value || []
+      return (
+        <span className="option-chips">
+          {(f.options || []).map((o) => {
+            const on = list.includes(o.value)
+            return (
+              <button type="button" key={o.value} className={`chip ${on ? 'active' : ''}`} aria-pressed={on}
+                onClick={() => onChange(on ? list.filter((v) => v !== o.value) : [...list, o.value])}>{o.label}</button>
+            )
+          })}
+        </span>
+      )
+    }
     case 'checkbox':
       return <span className="check"><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {f.checkboxLabel || 'Yes'}</span>
     case 'textarea':

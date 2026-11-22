@@ -25,7 +25,7 @@ class SaleController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $sales = Sale::with(['diningTable', 'user', 'payments.paymentMethod', 'details'])
+        $sales = Sale::with(['diningTable', 'user', 'payments.paymentMethod', 'details.modifiers'])
             ->when($request->status, fn ($q, $s) => $q->where('status', $s))
             ->when($request->boolean('open'), fn ($q) => $q->whereIn('status', [Sale::PENDING, Sale::PREPARING, Sale::READY]))
             ->when($request->order_type, fn ($q, $t) => $q->where('order_type', $t))

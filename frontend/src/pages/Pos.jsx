@@ -22,7 +22,9 @@ export default function Pos() {
 
   const [categoryId, setCategoryId] = useState('')
   const [search, setSearch] = useState('')
-  const [cart, setCart] = useState([]) // [{ product, quantity }]
+  // [{ key, product, quantity, options: [{id, name, group, price}], unitPrice, summary }]
+  const [cart, setCart] = useState([])
+  const [choosing, setChoosing] = useState(null) // product whose options popup is open
   const [orderType, setOrderType] = useState('takeaway')
   const [tableId, setTableId] = useState('')
   const [discount, setDiscount] = useState({ type: 'amount', value: '' })
@@ -35,20 +37,28 @@ export default function Pos() {
     (!search || p.name.toLowerCase().includes(search.toLowerCase()))
   ), [products.data, categoryId, search])
 
-  const subtotal = round2(cart.reduce((sum, line) => sum + line.product.price * line.quantity, 0))
+  const subtotal = round2(cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))
   const discountValue = Number(discount.value || 0)
   const discountAmount = Math.min(subtotal, round2(discount.type === 'percent' ? subtotal * Math.min(discountValue, 100) / 100 : discountValue))
   const total = round2(subtotal - discountAmount)
   const freeTables = (tables.data || []).filter((t) => t.status === 'available')
 
-  const add = (product) => setCart((c) => {
-    const found = c.find((l) => l.product.id === product.id)
-    return found ? c.map((l) => (l === found ? { ...l, quantity: l.quantity + 1 } : l)) : [...c, { product, quantity: 1 }]
+  // A drink with options opens the popup first; anything else goes straight in.
+  const tapProduct = (product) => (product.modifier_groups?.length ? setChoosing(product) : addLine(product, [], 1))
+
+  // Same product + same options = same line (quantity goes up); different sugar = new line.
+  const addLine = (product, options, quantity) => setCart((c) => {
+    const key = `${product.id}:${options.map((o) => o.id).sort((a, b) => a - b).join(',')}`
+    const found = c.find((l) => l.key === key)
+    if (found) return c.map((l) => (l === found ? { ...l, quantity: l.quantity + quantity } : l))
+    const unitPrice = round2(product.price + options.reduce((s, o) => s + o.price, 0))
+    const summary = options.map((o) => (/^\d/.test(o.name) ? `${o.group.split(' ')[0]} ${o.name}` : o.name)).join(', ')
+    return [...c, { key, product, quantity, options, unitPrice, summary }]
   })
-  const changeQty = (id, delta) => setCart((c) => c
-    .map((l) => (l.product.id === id ? { ...l, quantity: l.quantity + delta } : l))
+  const changeQty = (key, delta) => setCart((c) => c
+    .map((l) => (l.key === key ? { ...l, quantity: l.quantity + delta } : l))
     .filter((l) => l.quantity > 0))
-  const removeLine = (id) => setCart((c) => c.filter((l) => l.product.id !== id))
+  const removeLine = (key) => setCart((c) => c.filter((l) => l.key !== key))
   const clear = () => { setCart([]); setDiscount({ type: 'amount', value: '' }); setNotes(''); setTableId('') }
 
   const canCheckout = cart.length > 0 && (orderType === 'takeaway' || tableId)
@@ -79,7 +89,7 @@ export default function Pos() {
         {visible.length === 0 ? <EmptyState text="No products match." /> : (
           <div className="product-grid">
             {visible.map((p) => (
-              <button key={p.id} className="product-card" onClick={() => add(p)} aria-label={`Add ${p.name}`}>
+              <button key={p.id} className="product-card" onClick={() => tapProduct(p)} aria-label={`Add ${p.name}`}>
                 <div className="product-img">{p.image_url ? <img src={p.image_url} alt="" /> : '☕'}</div>
                 <div className="product-info">
                   <div className="product-name">{p.name}</div>
@@ -113,19 +123,20 @@ export default function Pos() {
 
         <div className="cart-items">
           {cart.length === 0 ? <EmptyState text="Tap a product to add it." /> : cart.map((line) => (
-            <div key={line.product.id} className="cart-item">
+            <div key={line.key} className="cart-item">
               <div>
                 <div className="cart-item-name">{line.product.name}</div>
-                <div className="muted" style={{ fontSize: '.8rem' }}>{money(line.product.price)} each</div>
+                {line.summary && <div className="cart-options">{line.summary}</div>}
+                <div className="muted" style={{ fontSize: '.8rem' }}>{money(line.unitPrice)} each</div>
               </div>
               <div className="qty-box">
-                <button onClick={() => changeQty(line.product.id, -1)} aria-label="Less">−</button>
+                <button onClick={() => changeQty(line.key, -1)} aria-label="Less">−</button>
                 <span>{line.quantity}</span>
-                <button onClick={() => changeQty(line.product.id, 1)} aria-label="More">+</button>
+                <button onClick={() => changeQty(line.key, 1)} aria-label="More">+</button>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="cell-strong">{money(line.product.price * line.quantity)}</div>
-                <button className="btn btn-danger-ghost btn-sm" style={{ border: 'none', padding: '2px 0' }} onClick={() => removeLine(line.product.id)}>Remove</button>
+                <div className="cell-strong">{money(line.unitPrice * line.quantity)}</div>
+                <button className="btn btn-danger-ghost btn-sm" style={{ border: 'none', padding: '2px 0' }} onClick={() => removeLine(line.key)}>Remove</button>
               </div>
             </div>
           ))}
@@ -157,7 +168,7 @@ export default function Pos() {
           order={{
             order_type: orderType,
             dining_table_id: orderType === 'dine_in' ? Number(tableId) : null,
-            items: cart.map((l) => ({ product_id: l.product.id, quantity: l.quantity })),
+            items: cart.map((l) => ({ product_id: l.product.id, quantity: l.quantity, option_ids: l.options.map((o) => o.id) })),
             discount_type: discount.type,
             discount_value: discountValue,
             notes: notes || null,
@@ -167,7 +178,68 @@ export default function Pos() {
         />
       )}
       {receipt && <ReceiptModal sale={receipt} onClose={() => setReceipt(null)} />}
+      {choosing && (
+        <OptionsModal product={choosing} onClose={() => setChoosing(null)}
+          onAdd={(options, quantity) => { addLine(choosing, options, quantity); setChoosing(null) }} />
+      )}
     </div>
+  )
+}
+
+/**
+ * The question the seller asks at the counter: "How much sugar? Ice? Size?"
+ * Single-choice groups start on their default (Sugar 100%, Normal ice, Medium).
+ */
+function OptionsModal({ product, onClose, onAdd }) {
+  const groups = product.modifier_groups
+  const [picked, setPicked] = useState(() => Object.fromEntries(groups.map((g) => [
+    g.id, g.selection_type === 'single' ? g.options.filter((o) => o.is_default).map((o) => o.id).slice(0, 1) : [],
+  ])))
+  const [quantity, setQuantity] = useState(1)
+
+  const toggle = (group, optionId) => setPicked((p) => {
+    const current = p[group.id] || []
+    if (group.selection_type === 'single') return { ...p, [group.id]: [optionId] }
+    return { ...p, [group.id]: current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId] }
+  })
+
+  const chosen = groups.flatMap((g) => g.options.filter((o) => (picked[g.id] || []).includes(o.id))
+    .map((o) => ({ id: o.id, name: o.name, group: g.name, price: o.price_adjustment })))
+  const missing = groups.filter((g) => g.is_required && !(picked[g.id] || []).length)
+  const unitPrice = round2(product.price + chosen.reduce((s, o) => s + o.price, 0))
+
+  return (
+    <Modal title={product.name} onClose={onClose}
+      footer={<>
+        <div className="qty-box" style={{ marginRight: 'auto' }}>
+          <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Less">−</button>
+          <span>{quantity}</span>
+          <button onClick={() => setQuantity(quantity + 1)} aria-label="More">+</button>
+        </div>
+        <button className="btn btn-light" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" disabled={missing.length > 0} onClick={() => onAdd(chosen, quantity)}>
+          Add {quantity} · {money(unitPrice * quantity)}
+        </button>
+      </>}>
+      {groups.map((g) => (
+        <div key={g.id} className="option-group">
+          <div className="option-group-head">
+            <strong>{g.name}</strong>
+            <span className="muted">{g.selection_type === 'multiple' ? 'Choose any' : g.is_required ? 'Required' : 'Choose one'}</span>
+          </div>
+          <div className="option-chips">
+            {g.options.map((o) => {
+              const on = (picked[g.id] || []).includes(o.id)
+              return (
+                <button key={o.id} className={`chip ${on ? 'active' : ''}`} aria-pressed={on} onClick={() => toggle(g, o.id)}>
+                  {o.name}{o.price_adjustment ? ` ${o.price_adjustment > 0 ? '+' : '−'}${money(Math.abs(o.price_adjustment))}` : ''}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </Modal>
   )
 }
 

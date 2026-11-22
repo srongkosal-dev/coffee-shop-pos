@@ -24,7 +24,10 @@ class ProductController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Product::with('category')
+        // Active option groups + options come with each product, so the POS can
+        // show the sugar / ice / size popup without another request.
+        $query = Product::with(['category', 'modifierGroups' => fn ($q) => $q->where('is_active', true)
+            ->with(['options' => fn ($o) => $o->where('is_active', true)])])
             ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%$s%"))
             ->when($request->category_id, fn ($q, $id) => $q->where('category_id', $id))
             ->when($request->boolean('available'), fn ($q) => $q->where('is_available', true)
@@ -40,25 +43,26 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request): JsonResponse
     {
-        $data = $request->safe()->except(['image', 'remove_image']);
+        $data = $request->safe()->except(['image', 'remove_image', 'modifier_group_ids']);
         if ($request->hasFile('image')) {
             $data['image_path'] = $this->images->store($request->file('image'));
         }
 
         $product = Product::create($data);
+        $this->syncModifiers($request, $product);
         AuditLogger::log('created', $product, null, $product->toArray());
 
-        return (new ProductResource($product->load('category')))->response()->setStatusCode(201);
+        return (new ProductResource($product->load('category', 'modifierGroups')))->response()->setStatusCode(201);
     }
 
     public function show(Product $product): ProductResource
     {
-        return new ProductResource($product->load('category', 'ingredients'));
+        return new ProductResource($product->load('category', 'ingredients', 'modifierGroups.options'));
     }
 
     public function update(ProductRequest $request, Product $product): ProductResource
     {
-        $data = $request->safe()->except(['image', 'remove_image']);
+        $data = $request->safe()->except(['image', 'remove_image', 'modifier_group_ids']);
 
         if ($request->hasFile('image')) {
             $this->images->delete($product->image_path);
@@ -69,9 +73,18 @@ class ProductController extends Controller
         }
 
         $product->update($data);
+        $this->syncModifiers($request, $product);
         AuditLogger::changes('updated', $product);   // price changes are audited
 
-        return new ProductResource($product->load('category'));
+        return new ProductResource($product->load('category', 'modifierGroups'));
+    }
+
+    /** Link the option groups when the form sent them (an empty value removes all). */
+    private function syncModifiers(ProductRequest $request, Product $product): void
+    {
+        if ($request->has('modifier_group_ids')) {
+            $product->modifierGroups()->sync($request->validated('modifier_group_ids') ?? []);
+        }
     }
 
     /** Products that were sold keep their history: mark them unavailable instead. */

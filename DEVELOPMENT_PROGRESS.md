@@ -28,3 +28,4 @@
 - 2026-11-22: Stage 10 done (77 tests passing). Backend API complete.
 - 2026-11-22: Stage 11 done. Browser check: a 2 x Cappuccino cash sale completed, receipt shown, stock and daily report updated (COGS includes cups).
 - 2026-11-22: Stage 12 done. Known lint notes: two data-loading effects set a loading flag (harmless).
+- 2026-11-22: Added drink options (sugar level, ice level, size, add-ons) as configurable modifier groups. Options change price and stock use, are copied onto sale lines, shown on receipts and in sales history. Product Options admin page. 91 tests passing.

@@ -29,14 +29,16 @@ class InventoryService
      */
     public function consumeForSale(Sale $sale, ?int $userId = null): float
     {
-        $sale->loadMissing('details.product.recipes');
+        $sale->loadMissing('details.product.recipes.ingredient', 'details.modifiers');
 
-        // Total needed per ingredient across the whole sale.
+        // What each line uses (recipe adjusted by its sugar / ice / size / add-ons),
+        // and the total needed per ingredient across the whole sale.
+        $perLine = [];
         $needed = [];
         foreach ($sale->details as $detail) {
-            foreach ($detail->product->recipes as $line) {
-                $needed[$line->ingredient_id] = ($needed[$line->ingredient_id] ?? 0)
-                    + (float) $line->quantity * $detail->quantity;
+            $perLine[$detail->id] = $this->lineConsumption($detail);
+            foreach ($perLine[$detail->id] as $ingredientId => $qty) {
+                $needed[$ingredientId] = ($needed[$ingredientId] ?? 0) + $qty;
             }
         }
 
@@ -67,9 +69,9 @@ class InventoryService
         $totalCost = 0.0;
         foreach ($sale->details as $detail) {
             $lineCost = 0.0;
-            foreach ($detail->product->recipes as $line) {
-                $ingredient = $ingredients[$line->ingredient_id];
-                $qty = round((float) $line->quantity * $detail->quantity, 3);
+            foreach ($perLine[$detail->id] as $ingredientId => $lineQty) {
+                $ingredient = $ingredients[$ingredientId];
+                $qty = round($lineQty, 3);
                 $unitCost = (float) $ingredient->average_cost;
                 $cost = round($qty * $unitCost, 4);
 
@@ -91,6 +93,48 @@ class InventoryService
         }
 
         return round($totalCost, 4);
+    }
+
+    /**
+     * Ingredients used by one sale line, for all its units.
+     *   recipe qty × size multiplier × (sugar/ice level for that ingredient) × quantity
+     *   + extra ingredients from add-ons (Extra shot = +18 g beans per cup)
+     * Uses the option values COPIED onto the sale line at checkout.
+     *
+     * @return array<int, float> ingredient id => quantity
+     */
+    public function lineConsumption(\App\Models\SaleDetail $detail): array
+    {
+        $modifiers = $detail->modifiers;
+
+        $recipeFactor = 1.0;
+        $levelFactor = [];                       // ingredient id => multiplier
+        foreach ($modifiers as $m) {
+            if ($m->recipe_multiplier !== null) {
+                $recipeFactor *= (float) $m->recipe_multiplier;
+            }
+            if ($m->scale_ingredient_id && $m->ingredient_multiplier !== null) {
+                $levelFactor[$m->scale_ingredient_id] = ($levelFactor[$m->scale_ingredient_id] ?? 1.0) * (float) $m->ingredient_multiplier;
+            }
+        }
+
+        $use = [];
+        foreach ($detail->product->recipes as $line) {
+            // Size scales what is measured (g, ml...), not what is counted:
+            // a Large drink still uses ONE cup.
+            $sizeFactor = $line->ingredient?->unit === 'pcs' ? 1.0 : $recipeFactor;
+            $qty = (float) $line->quantity * $sizeFactor * ($levelFactor[$line->ingredient_id] ?? 1.0) * $detail->quantity;
+            if ($qty > 0) {
+                $use[$line->ingredient_id] = ($use[$line->ingredient_id] ?? 0) + $qty;
+            }
+        }
+        foreach ($modifiers as $m) {
+            if ($m->extra_ingredient_id && $m->extra_quantity) {
+                $use[$m->extra_ingredient_id] = ($use[$m->extra_ingredient_id] ?? 0) + (float) $m->extra_quantity * $detail->quantity;
+            }
+        }
+
+        return array_map(fn ($q) => round($q, 3), $use);
     }
 
     /**

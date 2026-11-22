@@ -22,6 +22,9 @@ class ProductRequest extends FormRequest
             'is_available' => ['sometimes', 'boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],   // 2 MB
             'remove_image' => ['sometimes', 'boolean'],
+            // Option groups asked at the POS (sugar, ice, size...). Empty = none.
+            'modifier_group_ids' => ['nullable', 'array'],
+            'modifier_group_ids.*' => ['integer', 'distinct', 'exists:modifier_groups,id'],
         ];
     }
 }

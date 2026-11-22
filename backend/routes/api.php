@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\IngredientController;
+use App\Http\Controllers\Api\V1\ModifierGroupController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseController;
@@ -78,6 +79,7 @@ Route::prefix('v1')->group(function () {
             Route::put('dining-tables/{diningTable}', [DiningTableController::class, 'update']);
             Route::delete('dining-tables/{diningTable}', [DiningTableController::class, 'destroy']);
 
+            Route::apiResource('modifier-groups', ModifierGroupController::class);
             Route::apiResource('ingredients', IngredientController::class);
             Route::get('products/{product}/recipe', [RecipeController::class, 'show']);
             Route::put('products/{product}/recipe', [RecipeController::class, 'update']);

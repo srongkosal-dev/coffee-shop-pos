@@ -11,6 +11,7 @@ const NAV = [
   { to: '/sales', label: 'Sales History', icon: '🧾', roles: ['admin', 'manager', 'cashier'] },
   { section: 'Menu', roles: MANAGE },
   { to: '/products', label: 'Products', icon: '🥤', roles: MANAGE },
+  { to: '/options', label: 'Product Options', icon: '🍬', roles: MANAGE },
   { to: '/categories', label: 'Categories', icon: '🗂', roles: MANAGE },
   { to: '/tables', label: 'Dining Tables', icon: '🪑', roles: MANAGE },
   { section: 'Stock', roles: MANAGE },

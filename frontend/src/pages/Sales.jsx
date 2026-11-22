@@ -59,7 +59,9 @@ export default function Sales() {
                   <tr key={s.id}>
                     <td data-label="Invoice" className="cell-strong">{s.invoice_number}</td>
                     <td data-label="Order">{label(s.order_type)}{s.dining_table ? ` · Table ${s.dining_table.table_number}` : ''}</td>
-                    <td data-label="Items">{s.items?.map((i) => `${i.quantity}× ${i.product_name}`).join(', ')}</td>
+                    <td data-label="Items">{s.items?.map((i) => (
+                      <div key={i.id}>{i.quantity}× {i.product_name}{i.options_summary && <span className="item-options">{i.options_summary}</span>}</div>
+                    ))}</td>
                     <td data-label="Status"><Badge value={s.status} /></td>
                     <td data-label="Payment"><Badge value={s.payment_status} /></td>
                     <td data-label="Cashier">{s.cashier?.name}</td>
@@ -153,7 +155,7 @@ function SaleDetail({ id, onClose, onChanged }) {
           <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Price</th><th className="num">Total</th></tr></thead>
           <tbody>
             {sale.items.map((i) => (
-              <tr key={i.id}><td data-label="Item">{i.product_name}</td><td data-label="Qty" className="num">{i.quantity}</td>
+              <tr key={i.id}><td data-label="Item">{i.product_name}{i.options_summary && <span className="item-options">{i.options_summary}</span>}</td><td data-label="Qty" className="num">{i.quantity}</td>
                 <td data-label="Price" className="num">{money(i.unit_price)}</td><td data-label="Total" className="num">{money(i.line_total)}</td></tr>
             ))}
           </tbody>

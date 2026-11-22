@@ -41,6 +41,15 @@ class Product extends Model
             ->withTimestamps();
     }
 
+    /** Option groups this product asks for (sugar, ice, size, add-ons). */
+    public function modifierGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(ModifierGroup::class, 'product_modifier_group')
+            ->withTimestamps()
+            ->orderBy('modifier_groups.sort_order')
+            ->orderBy('modifier_groups.id');
+    }
+
     public function saleDetails(): HasMany
     {
         return $this->hasMany(SaleDetail::class);

@@ -32,7 +32,9 @@ export default function ReceiptModal({ sale, onClose }) {
           <tbody>
             {sale.items.map((item) => (
               <tr key={item.id}>
-                <td>{item.quantity} × {item.product_name}<div className="receipt-sub">@ {money(item.unit_price)}</div></td>
+                <td>{item.quantity} × {item.product_name}
+                  {item.options_summary && <div className="receipt-sub">{item.options_summary}</div>}
+                  <div className="receipt-sub">@ {money(item.unit_price)}</div></td>
                 <td className="num">{money(item.line_total)}</td>
               </tr>
             ))}

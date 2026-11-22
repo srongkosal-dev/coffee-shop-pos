@@ -11,6 +11,7 @@ const Pos = lazy(() => import('./pages/Pos'))
 const Sales = lazy(() => import('./pages/Sales'))
 const Products = lazy(() => import('./pages/Products'))
 const Categories = lazy(() => import('./pages/Categories'))
+const ProductOptions = lazy(() => import('./pages/ProductOptions'))
 const DiningTables = lazy(() => import('./pages/DiningTables'))
 const Ingredients = lazy(() => import('./pages/Ingredients'))
 const Recipes = lazy(() => import('./pages/Recipes'))
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="pos" element={page(<Pos />)} />
         <Route path="sales" element={page(<Sales />)} />
         <Route path="products" element={page(<Products />, MANAGE)} />
+        <Route path="options" element={page(<ProductOptions />, MANAGE)} />
         <Route path="categories" element={page(<Categories />, MANAGE)} />
         <Route path="tables" element={page(<DiningTables />, MANAGE)} />
         <Route path="ingredients" element={page(<Ingredients />, MANAGE)} />

@@ -20,8 +20,11 @@ class StoreSaleRequest extends FormRequest
             // Required for dine-in, must be empty for takeaway.
             'dining_table_id' => ['nullable', 'integer', 'required_if:order_type,dine_in', 'prohibited_if:order_type,takeaway', 'exists:dining_tables,id'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
+            // The same product may appear on several lines with different options.
+            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
+            'items.*.option_ids' => ['nullable', 'array', 'max:20'],
+            'items.*.option_ids.*' => ['integer', 'distinct', 'exists:modifier_options,id'],
             'discount_type' => ['nullable', Rule::in(['amount', 'percent'])],
             'discount_value' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:500'],

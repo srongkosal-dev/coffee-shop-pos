@@ -10,7 +10,7 @@
 | 6. POS, sales, payments | Done | Checkout in one transaction, historical prices, dine-in/takeaway rules, table occupancy, discounts, status flow, split payments (cash/QR/card), change, void on cancel, SalePolicy; 17 tests |
 | 7. Ingredients, recipes, inventory | Done | Ingredient CRUD with opening stock, recipes, stock deduction on completion in DB::transaction, cost snapshots, rollback on shortage, reversal on cancel, adjustments, movement history, low-stock filter; 11 tests |
 | 8. Suppliers and purchases | Done | Supplier CRUD, purchases (ordered/received/cancelled), stock only on receive, weighted average cost, edit only while ordered; 7 tests |
-| 9. Expenses | Not started | |
+| 9. Expenses | Done | Expense CRUD with category/month/date filters and totals, configurable expense categories, each expense counted once on its date; 6 tests |
 | 10. Reports | Not started | |
 | 11. React frontend | Not started | |
 | 12. Tests, fixes, README | Not started | |
@@ -24,3 +24,4 @@
 - 2026-11-22: Stage 6 done (44 tests passing).
 - 2026-11-22: Stage 7 done (55 tests passing).
 - 2026-11-22: Stage 8 done (62 tests passing).
+- 2026-11-22: Stage 9 done (68 tests passing).

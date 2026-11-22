@@ -1,0 +1,20 @@
+# Development Progress
+
+| Stage | Status | Notes |
+|---|---|---|
+| 1. Inspect workspace and environment | Done | Versions recorded in DEVELOPMENT_PLAN.md |
+| 2. Configure Laravel, React, SQL Server | Done | Laravel 13 + Sanctum, React 19 + Vite 8, SQL Server `coffee_pos` connected |
+| 3. Migrations, models, seeders | Not started | |
+| 4. Auth, roles, employees | Not started | |
+| 5. Products, categories, tables | Not started | |
+| 6. POS, sales, payments | Not started | |
+| 7. Ingredients, recipes, inventory | Not started | |
+| 8. Suppliers and purchases | Not started | |
+| 9. Expenses | Not started | |
+| 10. Reports | Not started | |
+| 11. React frontend | Not started | |
+| 12. Tests, fixes, README | Not started | |
+
+## Log
+
+- 2026-11-22: Created backend and frontend projects, enabled PHP extensions, installed SQL Server drivers, connected Laravel to SQL Server, wrote the plan.

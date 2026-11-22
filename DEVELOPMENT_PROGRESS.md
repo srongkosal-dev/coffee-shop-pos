@@ -12,7 +12,7 @@
 | 8. Suppliers and purchases | Done | Supplier CRUD, purchases (ordered/received/cancelled), stock only on receive, weighted average cost, edit only while ordered; 7 tests |
 | 9. Expenses | Done | Expense CRUD with category/month/date filters and totals, configurable expense categories, each expense counted once on its date; 6 tests |
 | 10. Reports | Done | Daily/monthly/yearly reports (revenue, orders, payments by method, dine-in vs takeaway, COGS from saved costs, gross/net profit, best sellers, expense breakdown, monthly comparison, optional prorated allocation), dashboard, settings, audit log; 9 tests |
-| 11. React frontend | Not started | |
+| 11. React frontend | Done | 18 pages on the real API: login, dashboard with charts, POS with split payments and receipt printing, sales queue/history, products, categories, tables, ingredients, recipes, inventory, suppliers, purchases, expenses, employees, users, reports, settings + audit log. Role-based menu and routes, responsive layout. Builds cleanly; checked in the browser (login, POS checkout, receipt, reports, stock deduction). |
 | 12. Tests, fixes, README | Not started | |
 
 ## Log
@@ -26,3 +26,4 @@
 - 2026-11-22: Stage 8 done (62 tests passing).
 - 2026-11-22: Stage 9 done (68 tests passing).
 - 2026-11-22: Stage 10 done (77 tests passing). Backend API complete.
+- 2026-11-22: Stage 11 done. Browser check: a 2 x Cappuccino cash sale completed, receipt shown, stock and daily report updated (COGS includes cups).

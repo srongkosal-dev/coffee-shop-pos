@@ -1,122 +1,77 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { Spinner } from './components/ui'
+import { useAuth } from './context/AuthContext'
+import AppLayout from './layouts/AppLayout'
+import Login from './pages/Login'
 
-function App() {
-  const [count, setCount] = useState(0)
+// Pages are loaded only when first opened (smaller first download).
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Pos = lazy(() => import('./pages/Pos'))
+const Sales = lazy(() => import('./pages/Sales'))
+const Products = lazy(() => import('./pages/Products'))
+const Categories = lazy(() => import('./pages/Categories'))
+const DiningTables = lazy(() => import('./pages/DiningTables'))
+const Ingredients = lazy(() => import('./pages/Ingredients'))
+const Recipes = lazy(() => import('./pages/Recipes'))
+const Inventory = lazy(() => import('./pages/Inventory'))
+const Suppliers = lazy(() => import('./pages/Suppliers'))
+const Purchases = lazy(() => import('./pages/Purchases'))
+const Expenses = lazy(() => import('./pages/Expenses'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Employees = lazy(() => import('./pages/Employees'))
+const Users = lazy(() => import('./pages/Users'))
+const Settings = lazy(() => import('./pages/Settings'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+const MANAGE = ['admin', 'manager']
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+/** Shows the page only to the given roles; others are sent to the POS. */
+function RequireRole({ roles, children }) {
+  const { hasRole } = useAuth()
+  return hasRole(...roles) ? children : <Navigate to="/pos" replace />
 }
 
-export default App
+export default function App() {
+  const { user, loading, hasRole } = useAuth()
+
+  if (loading) return <div className="center-screen"><Spinner text="Starting…" /></div>
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="*" element={<Login />} />
+      </Routes>
+    )
+  }
+
+  const page = (el, roles) => (
+    <Suspense fallback={<Spinner />}>
+      {roles ? <RequireRole roles={roles}>{el}</RequireRole> : el}
+    </Suspense>
+  )
+
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={hasRole(...MANAGE) ? page(<Dashboard />) : <Navigate to="/pos" replace />} />
+        <Route path="pos" element={page(<Pos />)} />
+        <Route path="sales" element={page(<Sales />)} />
+        <Route path="products" element={page(<Products />, MANAGE)} />
+        <Route path="categories" element={page(<Categories />, MANAGE)} />
+        <Route path="tables" element={page(<DiningTables />, MANAGE)} />
+        <Route path="ingredients" element={page(<Ingredients />, MANAGE)} />
+        <Route path="recipes" element={page(<Recipes />, MANAGE)} />
+        <Route path="inventory" element={page(<Inventory />, MANAGE)} />
+        <Route path="suppliers" element={page(<Suppliers />, MANAGE)} />
+        <Route path="purchases" element={page(<Purchases />, MANAGE)} />
+        <Route path="expenses" element={page(<Expenses />, MANAGE)} />
+        <Route path="reports" element={page(<Reports />, MANAGE)} />
+        <Route path="employees" element={page(<Employees />, MANAGE)} />
+        <Route path="users" element={page(<Users />, ['admin'])} />
+        <Route path="settings" element={page(<Settings />, ['admin'])} />
+        <Route path="login" element={<Navigate to="/" replace />} />
+        <Route path="*" element={page(<NotFound />)} />
+      </Route>
+    </Routes>
+  )
+}

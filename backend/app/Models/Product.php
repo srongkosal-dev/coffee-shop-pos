@@ -58,6 +58,7 @@ class Product extends Model
     /** Public URL of the image, or null. */
     public function getImageUrlAttribute(): ?string
     {
-        return $this->image_path ? asset($this->image_path) : null;
+        // A site-relative URL works on any address (localhost or a public tunnel).
+        return $this->image_path ? '/'.ltrim($this->image_path, '/') : null;
     }
 }

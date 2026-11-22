@@ -4,7 +4,7 @@
 |---|---|---|
 | 1. Inspect workspace and environment | Done | Versions recorded in DEVELOPMENT_PLAN.md |
 | 2. Configure Laravel, React, SQL Server | Done | Laravel 13 + Sanctum, React 19 + Vite 8, SQL Server `coffee_pos` connected |
-| 3. Migrations, models, seeders | Not started | |
+| 3. Migrations, models, seeders | Done | 21 tables with FKs, CHECK constraints, filtered unique index; 21 models; reference + demo seeders; 5 schema tests pass on SQL Server |
 | 4. Auth, roles, employees | Not started | |
 | 5. Products, categories, tables | Not started | |
 | 6. POS, sales, payments | Not started | |
@@ -18,3 +18,4 @@
 ## Log
 
 - 2026-11-22: Created backend and frontend projects, enabled PHP extensions, installed SQL Server drivers, connected Laravel to SQL Server, wrote the plan.
+- 2026-11-22: Stage 3 done. Tests run on SQL Server database coffee_pos_test.

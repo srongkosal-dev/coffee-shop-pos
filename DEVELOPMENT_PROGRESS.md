@@ -6,7 +6,7 @@
 | 2. Configure Laravel, React, SQL Server | Done | Laravel 13 + Sanctum, React 19 + Vite 8, SQL Server `coffee_pos` connected |
 | 3. Migrations, models, seeders | Done | 21 tables with FKs, CHECK constraints, filtered unique index; 21 models; reference + demo seeders; 5 schema tests pass on SQL Server |
 | 4. Auth, roles, employees | Done | Sanctum login/logout/me, role middleware, inactive accounts blocked, employees CRUD, users CRUD (admin), audit log; 15 tests |
-| 5. Products, categories, tables | Not started | |
+| 5. Products, categories, tables | Done | CRUD with validation, image upload to public/uploads/products, search + category filter, delete protection when history exists; 7 tests |
 | 6. POS, sales, payments | Not started | |
 | 7. Ingredients, recipes, inventory | Not started | |
 | 8. Suppliers and purchases | Not started | |
@@ -20,3 +20,4 @@
 - 2026-11-22: Created backend and frontend projects, enabled PHP extensions, installed SQL Server drivers, connected Laravel to SQL Server, wrote the plan.
 - 2026-11-22: Stage 3 done. Tests run on SQL Server database coffee_pos_test.
 - 2026-11-22: Stage 4 done (20 tests passing).
+- 2026-11-22: Stage 5 done (27 tests passing). Enabled the gd PHP extension for image tests.

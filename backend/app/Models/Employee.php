@@ -10,6 +10,9 @@ class Employee extends Model
 {
     use HasFactory;
 
+    /** Default values for new records (same as the database defaults). */
+    protected $attributes = ['status' => 'active', 'salary' => 0];
+
     protected $fillable = [
         'employee_code', 'first_name', 'last_name', 'gender', 'phone', 'email',
         'address', 'position', 'salary', 'hire_date', 'status',

@@ -13,6 +13,9 @@ class DiningTable extends Model
     public const AVAILABLE = 'available';
     public const OCCUPIED = 'occupied';
 
+    /** Default values for new records (same as the database defaults). */
+    protected $attributes = ['status' => 'available', 'is_active' => true];
+
     protected $fillable = ['table_number', 'capacity', 'status', 'is_active'];
 
     protected function casts(): array

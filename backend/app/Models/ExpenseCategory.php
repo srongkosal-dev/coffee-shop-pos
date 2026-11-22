@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExpenseCategory extends Model
 {
+    /** Default values for new records (same as the database defaults). */
+    protected $attributes = ['is_active' => true];
+
     protected $fillable = ['name', 'description', 'is_active'];
 
     protected function casts(): array

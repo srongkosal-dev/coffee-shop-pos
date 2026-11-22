@@ -14,6 +14,9 @@ class Ingredient extends Model
 
     public const UNITS = ['g', 'kg', 'ml', 'l', 'pcs'];
 
+    /** Default values for new records (same as the database defaults). */
+    protected $attributes = ['current_stock' => 0, 'minimum_stock' => 0, 'average_cost' => 0, 'is_active' => true];
+
     protected $fillable = ['name', 'unit', 'current_stock', 'minimum_stock', 'average_cost', 'is_active'];
 
     protected function casts(): array

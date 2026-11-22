@@ -12,6 +12,9 @@ class Product extends Model
 {
     use HasFactory;
 
+    /** Default values for new records (same as the database defaults). */
+    protected $attributes = ['is_available' => true];
+
     protected $fillable = ['category_id', 'name', 'description', 'price', 'image_path', 'is_available'];
 
     protected function casts(): array

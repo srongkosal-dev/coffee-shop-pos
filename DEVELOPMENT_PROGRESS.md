@@ -13,7 +13,7 @@
 | 9. Expenses | Done | Expense CRUD with category/month/date filters and totals, configurable expense categories, each expense counted once on its date; 6 tests |
 | 10. Reports | Done | Daily/monthly/yearly reports (revenue, orders, payments by method, dine-in vs takeaway, COGS from saved costs, gross/net profit, best sellers, expense breakdown, monthly comparison, optional prorated allocation), dashboard, settings, audit log; 9 tests |
 | 11. React frontend | Done | 18 pages on the real API: login, dashboard with charts, POS with split payments and receipt printing, sales queue/history, products, categories, tables, ingredients, recipes, inventory, suppliers, purchases, expenses, employees, users, reports, settings + audit log. Role-based menu and routes, responsive layout. Builds cleanly; checked in the browser (login, POS checkout, receipt, reports, stock deduction). |
-| 12. Tests, fixes, README | Not started | |
+| 12. Tests, fixes, README | Done | Full suite: 77 tests / 418 assertions passing on SQL Server. README with install, SQL Server, extensions, .env, migrations, seeding, startup, tests, deployment. |
 
 ## Log
 
@@ -27,3 +27,4 @@
 - 2026-11-22: Stage 9 done (68 tests passing).
 - 2026-11-22: Stage 10 done (77 tests passing). Backend API complete.
 - 2026-11-22: Stage 11 done. Browser check: a 2 x Cappuccino cash sale completed, receipt shown, stock and daily report updated (COGS includes cups).
+- 2026-11-22: Stage 12 done. Known lint notes: two data-loading effects set a loading flag (harmless).

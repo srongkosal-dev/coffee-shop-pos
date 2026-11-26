@@ -6,3 +6,4 @@ backend/public/uploads/
 # Local logins for the shared test link (never commit)
 HOSTING_LOGINS.txt
 tools/
+lan-access.txt

@@ -35,7 +35,7 @@ class DemoDataSeeder extends Seeder
         $this->seedExpenses();
     }
 
-    private function seedStaff(): void
+    protected function seedStaff(): void
     {
         $staff = [
             ['EMP-001', 'Sok', 'Dara', 'Owner / Admin', 800, Role::ADMIN, 'admin@coffeepos.test'],
@@ -60,7 +60,7 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function seedMenu(): void
+    protected function seedMenu(): void
     {
         $menu = [
             'Hot Coffee' => [['Americano', 2.00], ['Cappuccino', 2.75], ['Latte', 2.75], ['Mocha', 3.00]],
@@ -79,14 +79,14 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function seedTables(): void
+    protected function seedTables(): void
     {
         foreach ([['T1', 2], ['T2', 2], ['T3', 4], ['T4', 4], ['T5', 4], ['T6', 6]] as [$number, $capacity]) {
             DiningTable::firstOrCreate(['table_number' => $number], ['capacity' => $capacity]);
         }
     }
 
-    private function seedInventory(): void
+    protected function seedInventory(): void
     {
         // name => [unit, opening stock, minimum stock, cost per unit]
         $ingredients = [
@@ -147,7 +147,7 @@ class DemoDataSeeder extends Seeder
      * Options asked at the counter, like most coffee shops in Cambodia:
      * sugar level, ice level, cup size and add-ons.
      */
-    private function seedModifiers(): void
+    protected function seedModifiers(): void
     {
         $ing = Ingredient::pluck('id', 'name');
 
@@ -205,14 +205,14 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function seedSuppliers(): void
+    protected function seedSuppliers(): void
     {
         Supplier::firstOrCreate(['name' => 'Mondulkiri Coffee Roasters'], ['contact_person' => 'Mr. Rith', 'phone' => '010 111 222']);
         Supplier::firstOrCreate(['name' => 'Fresh Dairy Co.'], ['contact_person' => 'Ms. Sreymom', 'phone' => '011 333 444']);
         Supplier::firstOrCreate(['name' => 'Cafe Supplies Wholesale'], ['contact_person' => 'Mr. Bora', 'phone' => '012 555 666']);
     }
 
-    private function seedExpenses(): void
+    protected function seedExpenses(): void
     {
         $adminId = User::where('email', 'admin@coffeepos.test')->value('id');
         $firstOfMonth = now()->startOfMonth()->toDateString();

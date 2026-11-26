@@ -9,13 +9,15 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
     setError(null)
     try {
-      const user = await login(form.email, form.password)
+      // Spaces copied by accident around the email or password are removed.
+      const user = await login(form.email.trim(), form.password.trim())
       navigate(user.role?.name === 'cashier' ? '/pos' : '/', { replace: true })
     } catch (err) {
       setError(err)
@@ -47,15 +49,20 @@ export default function Login() {
               onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </Field>
           <Field label="Password" error={error?.errors?.password?.[0]}>
-            <input type="password" autoComplete="current-password" required value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <span className="row" style={{ flexWrap: 'nowrap' }}>
+              <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <button type="button" className="btn btn-light btn-sm" onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
+            </span>
           </Field>
           <button className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
 
           {import.meta.env.DEV && (
             <div className="demo-box">
               <strong>Development demo accounts</strong> (from the seeder, see README):<br />
-              admin@coffeepos.test · manager@coffeepos.test · cashier@coffeepos.test
+              admin@coffeepos.test · manager@coffeepos.test · cashier@coffeepos.test<br />
+              Forgot a password? Run <code>php artisan pos:reset-password admin@coffeepos.test</code> in the backend folder.
             </div>
           )}
         </form>

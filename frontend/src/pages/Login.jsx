@@ -60,7 +60,7 @@ export default function Login() {
 
           {import.meta.env.DEV && (
             <div className="demo-box">
-              <strong>Development demo accounts</strong> (from the seeder, see README):<br />
+              <strong>Development accounts</strong> (passwords are in HOSTING_LOGINS.txt, not "password"):<br />
               admin@coffeepos.test · manager@coffeepos.test · cashier@coffeepos.test<br />
               Forgot a password? Run <code>php artisan pos:reset-password admin@coffeepos.test</code> in the backend folder.
             </div>

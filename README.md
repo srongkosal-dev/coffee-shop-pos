@@ -90,7 +90,7 @@ The demo seeder creates a menu, recipes, tables, ingredients, suppliers, this mo
 | Manager | manager@coffeepos.test |
 | Cashier | cashier@coffeepos.test |
 
-Change these passwords (User Management) or deactivate the accounts before real use. For production, run only `php artisan db:seed --class=ReferenceDataSeeder` and create your own admin user.
+Change these passwords (User Management) or deactivate the accounts before real use. On this PC they were already replaced with random passwords, saved in `HOSTING_LOGINS.txt`. To set your own: `php artisan pos:reset-password admin@coffeepos.test`. For production, run only `php artisan db:seed --class=ReferenceDataSeeder` and create your own admin user.
 
 ### Start the backend
 

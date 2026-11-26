@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { EmptyState, ErrorBox, PageHeader, Spinner, StatCard, Tabs } from '../components/ui'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import { money, riel, thisMonth, today } from '../utils/format'
 
 const COLORS = { revenue: '#8a5a3b', cogs: '#d9b98c', net: '#2f7a4a', expenses: '#b23a2e' }
@@ -21,7 +22,7 @@ export default function Reports() {
         {type === 'daily' && <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ width: 170 }} aria-label="Report date" />}
         {type === 'monthly' && <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} style={{ width: 170 }} aria-label="Report month" />}
         {type === 'yearly' && <input type="number" min="2000" max="2100" value={year} onChange={(e) => setYear(e.target.value)} style={{ width: 110 }} aria-label="Report year" />}
-        <button className="btn btn-light" onClick={() => window.print()} title="Print this page">Print</button>
+        <button className="btn btn-light" onClick={() => window.print()} title="Print this page">{t('Print')}</button>
       </PageHeader>
 
       <ErrorBox error={error} />
@@ -37,7 +38,7 @@ export default function Reports() {
 
           <div className="grid grid-3 mb">
             <div className="card card-pad">
-              <h3 className="mb">Payments received</h3>
+              <h3 className="mb">{t('Payments received')}</h3>
               <ul className="list-plain">
                 <li><span>💵 Cash</span><strong>{money(r.payments.cash)}</strong></li>
                 <li><span>📱 QR Payment</span><strong>{money(r.payments.qr)}</strong></li>
@@ -45,29 +46,29 @@ export default function Reports() {
               </ul>
               {r.cash_drawer && (
                 <>
-                  <h3 className="mb mt">Cash in the drawer</h3>
+                  <h3 className="mb mt">{t('Cash in the drawer')}</h3>
                   <ul className="list-plain">
-                    <li><span>Dollars</span><strong>{money(r.cash_drawer.usd)}</strong></li>
-                    <li><span>Riel</span><strong>{riel(r.cash_drawer.khr)} <span className="muted">≈ {money(r.cash_drawer.khr_in_usd)}</span></strong></li>
+                    <li><span>{t('Dollars')}</span><strong>{money(r.cash_drawer.usd)}</strong></li>
+                    <li><span>{t('Riel')}</span><strong>{riel(r.cash_drawer.khr)} <span className="muted">≈ {money(r.cash_drawer.khr_in_usd)}</span></strong></li>
                   </ul>
                 </>
               )}
             </div>
             <div className="card card-pad">
-              <h3 className="mb">Dine-in vs takeaway</h3>
+              <h3 className="mb">{t('Dine-in vs takeaway')}</h3>
               <ul className="list-plain">
                 <li><span>🪑 Dine-in ({r.order_types.dine_in.orders} orders)</span><strong>{money(r.order_types.dine_in.revenue)}</strong></li>
                 <li><span>🥡 Takeaway ({r.order_types.takeaway.orders} orders)</span><strong>{money(r.order_types.takeaway.revenue)}</strong></li>
-                <li><span>Products sold</span><strong>{r.products_sold}</strong></li>
-                <li><span>Cancelled orders (excluded)</span><strong>{r.cancelled_orders}</strong></li>
+                <li><span>{t('Products sold')}</span><strong>{r.products_sold}</strong></li>
+                <li><span>{t('Cancelled orders (excluded)')}</span><strong>{r.cancelled_orders}</strong></li>
               </ul>
             </div>
             <div className="card card-pad">
-              <h3 className="mb">Expense breakdown</h3>
-              {r.expense_breakdown.length === 0 ? <p className="muted">No expenses recorded in this period.</p> : (
+              <h3 className="mb">{t('Expense breakdown')}</h3>
+              {r.expense_breakdown.length === 0 ? <p className="muted">{t('No expenses recorded in this period.')}</p> : (
                 <ul className="list-plain">
                   {r.expense_breakdown.map((e) => <li key={e.category}><span>{e.category}</span><strong>{money(e.total)}</strong></li>)}
-                  <li><span><strong>Total</strong></span><strong>{money(r.expenses)}</strong></li>
+                  <li><span><strong>{t('Total')}</strong></span><strong>{money(r.expenses)}</strong></li>
                 </ul>
               )}
             </div>
@@ -83,7 +84,7 @@ export default function Reports() {
 
           {type === 'monthly' && (
             <div className="card mb">
-              <div className="card-head"><h3>Revenue per day</h3></div>
+              <div className="card-head"><h3>{t('Revenue per day')}</h3></div>
               <div className="card-pad" style={{ height: 280 }}>
                 <ResponsiveContainer>
                   <BarChart data={r.daily_revenue.map((d) => ({ ...d, day: d.date.slice(8) }))}>
@@ -101,7 +102,7 @@ export default function Reports() {
           {type === 'yearly' && (
             <div className="grid grid-2 mb">
               <div className="card">
-                <div className="card-head"><h3>Monthly revenue comparison</h3></div>
+                <div className="card-head"><h3>{t('Monthly revenue comparison')}</h3></div>
                 <div className="card-pad" style={{ height: 300 }}>
                   <ResponsiveContainer>
                     <BarChart data={r.monthly_comparison}>
@@ -117,7 +118,7 @@ export default function Reports() {
                 </div>
               </div>
               <div className="card">
-                <div className="card-head"><h3>Monthly profit comparison</h3></div>
+                <div className="card-head"><h3>{t('Monthly profit comparison')}</h3></div>
                 <div className="card-pad" style={{ height: 300 }}>
                   <ResponsiveContainer>
                     <LineChart data={r.monthly_comparison}>
@@ -141,7 +142,7 @@ export default function Reports() {
             {r.products.length === 0 ? <EmptyState text="No completed sales in this period." /> : (
               <div className="table-wrap">
                 <table className="table">
-                  <thead><tr><th>#</th><th>Product</th><th className="num">Qty sold</th><th className="num">Revenue</th><th className="num">Cost</th><th className="num">Gross profit</th></tr></thead>
+                  <thead><tr><th>#</th><th>{t('Product')}</th><th className="num">{t('Qty sold')}</th><th className="num">{t('Revenue')}</th><th className="num">{t('Cost')}</th><th className="num">{t('Gross profit')}</th></tr></thead>
                   <tbody>
                     {(type === 'daily' ? r.products : r.products.slice(0, 10)).map((p, i) => (
                       <tr key={p.product_id}>
@@ -161,10 +162,10 @@ export default function Reports() {
 
           {type === 'yearly' && (
             <div className="card table-card mt">
-              <div className="card-head"><h3>Month by month</h3></div>
+              <div className="card-head"><h3>{t('Month by month')}</h3></div>
               <div className="table-wrap">
                 <table className="table">
-                  <thead><tr><th>Month</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">COGS</th><th className="num">Gross</th><th className="num">Expenses</th><th className="num">Net</th></tr></thead>
+                  <thead><tr><th>{t('Month')}</th><th className="num">{t('Orders')}</th><th className="num">{t('Revenue')}</th><th className="num">{t('COGS')}</th><th className="num">{t('Gross')}</th><th className="num">{t('Expenses')}</th><th className="num">{t('Net')}</th></tr></thead>
                   <tbody>
                     {r.monthly_comparison.map((m) => (
                       <tr key={m.month}>

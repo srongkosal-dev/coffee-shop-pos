@@ -1,4 +1,5 @@
 // Formatting helpers used across the app.
+import { getLang, t } from '../i18n'
 
 let currency = '$'
 export const setCurrencySymbol = (symbol) => { currency = symbol || '$' }
@@ -35,8 +36,10 @@ export const qty = (value, unit = '') => {
   return unit ? `${text} ${unit}` : text
 }
 
-export const dateTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
-export const dateOnly = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—')
+// Dates follow the chosen language (Khmer month names when Khmer is selected).
+const locale = () => (getLang() === 'km' ? 'km-KH' : undefined)
+export const dateTime = (iso) => (iso ? new Date(iso).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '—')
+export const dateOnly = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { dateStyle: 'medium' }) : '—')
 
 // Today / this month in the browser's local time, for date inputs.
 const pad = (n) => String(n).padStart(2, '0')
@@ -70,9 +73,16 @@ export const labels = {
   adjustment: 'Adjustment',
   opening: 'Opening stock',
 }
-export const label = (key) => labels[key] || key
+export const label = (key) => t(labels[key] || key)
+
+/** Translate an options text like "Sugar 50%, Less ice, Large" part by part. */
+export const optionsText = (summary) => (summary || '').split(', ').filter(Boolean).map((part) => {
+  const m = part.match(/^(\S+) (\d.*)$/)          // "Sugar 50%" → "ស្ករ 50%"
+  return m ? `${t(m[1])} ${m[2]}` : t(part)
+}).join(', ')
 
 export const unitNames = { g: 'Gram (g)', kg: 'Kilogram (kg)', ml: 'Milliliter (ml)', l: 'Liter (l)', pcs: 'Piece (pcs)' }
+export const unitName = (u) => t(unitNames[u] || u)
 
 // First validation message of a field from an ApiError.
 export const fieldError = (error, field) => error?.errors?.[field]?.[0]

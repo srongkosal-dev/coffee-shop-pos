@@ -36,6 +36,16 @@
 }
 
 * { box-sizing: border-box; }
+
+/* Khmer: a font with Khmer letters, a little more line height for the vowel signs. */
+.lang-km, .lang-km input, .lang-km select, .lang-km textarea, .lang-km button {
+  font-family: 'Kantumruy Pro', 'Inter', system-ui, sans-serif;
+}
+.lang-km { line-height: 1.6; }
+.lang-km h1 { font-family: 'Kantumruy Pro', 'Playfair Display', serif; }
+.lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.lang-switch button { border: none; background: var(--white); padding: 5px 10px; font: inherit; font-size: .82rem; font-weight: 600; color: var(--espresso-2); cursor: pointer; }
+.lang-switch button.active { background: var(--espresso); color: var(--white); }
 body { margin: 0; background: var(--cream); }
 h1, h2, h3 { margin: 0; color: var(--espresso); }
 h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.7rem; }

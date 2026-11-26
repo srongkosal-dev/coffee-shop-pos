@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../i18n'
 import { useApi } from '../hooks/useApi'
 import api from '../services/api'
 import { useToast } from '../context/ToastContext'
@@ -69,25 +70,25 @@ export default function CrudPage({
       } else {
         await api.post(endpoint, body)
       }
-      toast.success(`${isEdit ? 'Updated' : 'Created'} successfully.`)
+      toast.success(t(isEdit ? 'Updated successfully.' : 'Created successfully.'))
       setEditing(null)
       reload()
     } catch (err) {
       setFormError(err)
-      if (!Object.keys(err.errors || {}).length) toast.error(err.message)
+      if (!Object.keys(err.errors || {}).length) toast.error(t(err.message))
     } finally {
       setSaving(false)
     }
   }
 
   const remove = async (row) => {
-    if (!window.confirm(`${deleteLabel} this record? This cannot be undone.`)) return
+    if (!window.confirm(t('{action} this record? This cannot be undone.', { action: t(deleteLabel) }))) return
     try {
       const res = await api.delete(`${endpoint}/${row.id}`)
-      toast.success(res?.message || 'Done.')
+      toast.success(t(res?.message || 'Done.'))
       reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(t(err.message))
     }
   }
 
@@ -96,21 +97,21 @@ export default function CrudPage({
   return (
     <div>
       <PageHeader title={title} subtitle={subtitle}>
-        {canCreate && <button className="btn btn-primary" onClick={openNew}>+ New</button>}
+        {canCreate && <button className="btn btn-primary" onClick={openNew}>+ {t('New')}</button>}
       </PageHeader>
 
       {filters.length > 0 && (
         <div className="filters card">
           {filters.map((f) => (
             <label key={f.name} className="filter">
-              <span className="field-label">{f.label}</span>
+              <span className="field-label">{t(f.label)}</span>
               {f.type === 'select' ? (
                 <select value={query[f.name] || ''} onChange={(e) => setQuery({ ...query, [f.name]: e.target.value, page: 1 })}>
-                  <option value="">All</option>
-                  {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  <option value="">{t('All')}</option>
+                  {f.options.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
                 </select>
               ) : (
-                <input type={f.type === 'search' ? 'search' : f.type} placeholder={f.placeholder || ''}
+                <input type={f.type === 'search' ? 'search' : f.type} placeholder={t(f.placeholder || '')}
                   value={query[f.name] || ''} onChange={(e) => setQuery({ ...query, [f.name]: e.target.value, page: 1 })} />
               )}
             </label>
@@ -127,22 +128,22 @@ export default function CrudPage({
             <table className="table">
               <thead>
                 <tr>
-                  {columns.map((c) => <th key={c.key} className={c.align === 'right' ? 'num' : ''}>{c.label}</th>)}
-                  <th className="num">Actions</th>
+                  {columns.map((c) => <th key={c.key} className={c.align === 'right' ? 'num' : ''}>{t(c.label)}</th>)}
+                  <th className="num">{t('Actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id}>
                     {columns.map((c) => (
-                      <td key={c.key} data-label={c.label} className={c.align === 'right' ? 'num' : ''}>
+                      <td key={c.key} data-label={t(c.label)} className={c.align === 'right' ? 'num' : ''}>
                         {c.render ? c.render(row) : row[c.key] ?? '—'}
                       </td>
                     ))}
-                    <td className="num actions" data-label="Actions">
+                    <td className="num actions" data-label={t('Actions')}>
                       {rowActions && rowActions(row, reload)}
-                      {canEdit && <button className="btn btn-light btn-sm" onClick={() => openEdit(row)}>Edit</button>}
-                      {canDelete && <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(row)}>{deleteLabel}</button>}
+                      {canEdit && <button className="btn btn-light btn-sm" onClick={() => openEdit(row)}>{t('Edit')}</button>}
+                      {canDelete && <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(row)}>{t(deleteLabel)}</button>}
                     </td>
                   </tr>
                 ))}
@@ -154,15 +155,15 @@ export default function CrudPage({
       </div>
 
       {editing && (
-        <Modal title={`${isEdit ? 'Edit' : 'New'} ${singular || title}`} onClose={() => setEditing(null)}
+        <Modal title={t(isEdit ? 'Edit {name}' : 'New {name}', { name: t(singular || title) })} onClose={() => setEditing(null)}
           footer={<>
-            <button className="btn btn-light" type="button" onClick={() => setEditing(null)}>Cancel</button>
-            <button className="btn btn-primary" type="submit" form="crud-form" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+            <button className="btn btn-light" type="button" onClick={() => setEditing(null)}>{t('Cancel')}</button>
+            <button className="btn btn-primary" type="submit" form="crud-form" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
           </>}>
           <form id="crud-form" className="form-grid" onSubmit={save}>
-            {formError && !Object.keys(formError.errors || {}).length && <div className="alert alert-error field-full">{formError.message}</div>}
+            {formError && !Object.keys(formError.errors || {}).length && <div className="alert alert-error field-full">{t(formError.message)}</div>}
             {visibleFields.map((f) => (
-              <Field key={f.name} label={f.label + (f.required ? ' *' : '')} hint={f.hint} full={f.full || f.type === 'textarea'}
+              <Field key={f.name} label={t(f.label) + (f.required ? ' *' : '')} hint={f.hint} full={f.full || f.type === 'textarea'}
                 error={formError?.errors?.[f.name]?.[0]}>
                 {renderInput(f, editing.form[f.name], (v) => setField(f.name, v), isEdit)}
               </Field>
@@ -179,8 +180,8 @@ function renderInput(f, value, onChange, isEdit) {
     case 'select':
       return (
         <select value={value ?? ''} onChange={(e) => onChange(e.target.value)} required={f.required}>
-          <option value="">— Select —</option>
-          {(f.options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="">— {t('Select')} —</option>
+          {(f.options || []).map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
         </select>
       )
     case 'checkboxes': {
@@ -191,21 +192,21 @@ function renderInput(f, value, onChange, isEdit) {
             const on = list.includes(o.value)
             return (
               <button type="button" key={o.value} className={`chip ${on ? 'active' : ''}`} aria-pressed={on}
-                onClick={() => onChange(on ? list.filter((v) => v !== o.value) : [...list, o.value])}>{o.label}</button>
+                onClick={() => onChange(on ? list.filter((v) => v !== o.value) : [...list, o.value])}>{t(o.label)}</button>
             )
           })}
         </span>
       )
     }
     case 'checkbox':
-      return <span className="check"><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {f.checkboxLabel || 'Yes'}</span>
+      return <span className="check"><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {t(f.checkboxLabel || 'Yes')}</span>
     case 'textarea':
       return <textarea rows={3} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'file':
       return <input type="file" accept={f.accept} onChange={(e) => onChange(e.target.files[0] || null)} />
     case 'password':
       return <input type="password" autoComplete="new-password" value={value ?? ''} onChange={(e) => onChange(e.target.value)}
-        required={f.required && !isEdit} placeholder={isEdit ? 'Leave blank to keep current password' : ''} />
+        required={f.required && !isEdit} placeholder={isEdit ? t('Leave blank to keep current password') : ''} />
     default:
       return <input type={f.type || 'text'} step={f.step} min={f.min} value={value ?? ''} required={f.required}
         onChange={(e) => onChange(e.target.value)} />

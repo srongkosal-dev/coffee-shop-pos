@@ -4,7 +4,8 @@ import { EmptyState, ErrorBox, Field, Modal, Spinner } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
 import api from '../services/api'
-import { changeMixed, getRate, money, riel, toKhr } from '../utils/format'
+import { t } from '../i18n'
+import { changeMixed, getRate, money, optionsText, riel, toKhr } from '../utils/format'
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100
 
@@ -41,7 +42,7 @@ export default function Pos() {
   const discountValue = Number(discount.value || 0)
   const discountAmount = Math.min(subtotal, round2(discount.type === 'percent' ? subtotal * Math.min(discountValue, 100) / 100 : discountValue))
   const total = round2(subtotal - discountAmount)
-  const freeTables = (tables.data || []).filter((t) => t.status === 'available')
+  const freeTables = (tables.data || []).filter((tb) => tb.status === 'available')
 
   // A drink with options opens the popup first; anything else goes straight in.
   const tapProduct = (product) => (product.modifier_groups?.length ? setChoosing(product) : addLine(product, [], 1))
@@ -68,7 +69,7 @@ export default function Pos() {
     clear()
     tables.reload()
     setReceipt(sale)
-    toast.success(`Order ${sale.invoice_number} saved.`)
+    toast.success(t('Order {invoice} saved.', { invoice: sale.invoice_number }))
   }
 
   if (products.loading && !products.data) return <Spinner />
@@ -77,19 +78,19 @@ export default function Pos() {
     <div className="pos">
       <section>
         <div className="pos-toolbar">
-          <input type="search" placeholder="Search products…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search products" />
+          <input type="search" placeholder={t('Search products…')} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t('Search products…')} />
         </div>
         <div className="chips">
-          <button className={`chip ${!categoryId ? 'active' : ''}`} onClick={() => setCategoryId('')}>All</button>
+          <button className={`chip ${!categoryId ? 'active' : ''}`} onClick={() => setCategoryId('')}>{t('All')}</button>
           {(categories.data || []).map((c) => (
-            <button key={c.id} className={`chip ${String(categoryId) === String(c.id) ? 'active' : ''}`} onClick={() => setCategoryId(c.id)}>{c.name}</button>
+            <button key={c.id} className={`chip ${String(categoryId) === String(c.id) ? 'active' : ''}`} onClick={() => setCategoryId(c.id)}>{t(c.name)}</button>
           ))}
         </div>
         <ErrorBox error={products.error} />
         {visible.length === 0 ? <EmptyState text="No products match." /> : (
           <div className="product-grid">
             {visible.map((p) => (
-              <button key={p.id} className="product-card" onClick={() => tapProduct(p)} aria-label={`Add ${p.name}`}>
+              <button key={p.id} className="product-card" onClick={() => tapProduct(p)} aria-label={t('Add {name}', { name: p.name })}>
                 <div className="product-img">{p.image_url ? <img src={p.image_url} alt="" /> : '☕'}</div>
                 <div className="product-info">
                   <div className="product-name">{p.name}</div>
@@ -103,22 +104,22 @@ export default function Pos() {
 
       <aside className="card cart">
         <div className="card-head">
-          <h3>Current order</h3>
-          {cart.length > 0 && <button className="btn btn-danger-ghost btn-sm" onClick={clear}>Clear</button>}
+          <h3>{t('Current order')}</h3>
+          {cart.length > 0 && <button className="btn btn-danger-ghost btn-sm" onClick={clear}>{t('Clear')}</button>}
         </div>
 
         <div className="card-pad" style={{ display: 'grid', gap: 10, borderBottom: '1px solid var(--border)' }}>
           <div className="segmented">
-            <button className={orderType === 'takeaway' ? 'active' : ''} onClick={() => { setOrderType('takeaway'); setTableId('') }}>🥡 Takeaway</button>
-            <button className={orderType === 'dine_in' ? 'active' : ''} onClick={() => setOrderType('dine_in')}>🪑 Dine-in</button>
+            <button className={orderType === 'takeaway' ? 'active' : ''} onClick={() => { setOrderType('takeaway'); setTableId('') }}>🥡 {t('Takeaway')}</button>
+            <button className={orderType === 'dine_in' ? 'active' : ''} onClick={() => setOrderType('dine_in')}>🪑 {t('Dine-in')}</button>
           </div>
           {orderType === 'dine_in' && (
-            <select value={tableId} onChange={(e) => setTableId(e.target.value)} aria-label="Dining table">
-              <option value="">— Choose a free table —</option>
-              {freeTables.map((t) => <option key={t.id} value={t.id}>Table {t.table_number} ({t.capacity} seats)</option>)}
+            <select value={tableId} onChange={(e) => setTableId(e.target.value)} aria-label={t('Dining table')}>
+              <option value="">— {t('Choose a free table')} —</option>
+              {freeTables.map((tb) => <option key={tb.id} value={tb.id}>{t('Table {number} ({seats} seats)', { number: tb.table_number, seats: tb.capacity })}</option>)}
             </select>
           )}
-          {orderType === 'dine_in' && freeTables.length === 0 && <div className="alert alert-warn" style={{ margin: 0 }}>All tables are occupied.</div>}
+          {orderType === 'dine_in' && freeTables.length === 0 && <div className="alert alert-warn" style={{ margin: 0 }}>{t('All tables are occupied.')}</div>}
         </div>
 
         <div className="cart-items">
@@ -126,17 +127,17 @@ export default function Pos() {
             <div key={line.key} className="cart-item">
               <div>
                 <div className="cart-item-name">{line.product.name}</div>
-                {line.summary && <div className="cart-options">{line.summary}</div>}
-                <div className="muted" style={{ fontSize: '.8rem' }}>{money(line.unitPrice)} each</div>
+                {line.summary && <div className="cart-options">{optionsText(line.summary)}</div>}
+                <div className="muted" style={{ fontSize: '.8rem' }}>{t('{price} each', { price: money(line.unitPrice) })}</div>
               </div>
               <div className="qty-box">
-                <button onClick={() => changeQty(line.key, -1)} aria-label="Less">−</button>
+                <button onClick={() => changeQty(line.key, -1)} aria-label={t('Less')}>−</button>
                 <span>{line.quantity}</span>
-                <button onClick={() => changeQty(line.key, 1)} aria-label="More">+</button>
+                <button onClick={() => changeQty(line.key, 1)} aria-label={t('More')}>+</button>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div className="cell-strong">{money(line.unitPrice * line.quantity)}</div>
-                <button className="btn btn-danger-ghost btn-sm" style={{ border: 'none', padding: '2px 0' }} onClick={() => removeLine(line.key)}>Remove</button>
+                <button className="btn btn-danger-ghost btn-sm" style={{ border: 'none', padding: '2px 0' }} onClick={() => removeLine(line.key)}>{t('Remove')}</button>
               </div>
             </div>
           ))}
@@ -144,20 +145,20 @@ export default function Pos() {
 
         <div className="cart-totals">
           <div className="row" style={{ marginBottom: 8 }}>
-            <select style={{ width: 90 }} value={discount.type} onChange={(e) => setDiscount({ ...discount, type: e.target.value })} aria-label="Discount type">
-              <option value="amount">$ off</option>
-              <option value="percent">% off</option>
+            <select style={{ width: 90 }} value={discount.type} onChange={(e) => setDiscount({ ...discount, type: e.target.value })} aria-label={t('Discount type')}>
+              <option value="amount">{t('$ off')}</option>
+              <option value="percent">{t('% off')}</option>
             </select>
-            <input style={{ flex: 1, width: 'auto' }} type="number" min="0" step="0.01" placeholder="Discount" value={discount.value}
-              onChange={(e) => setDiscount({ ...discount, value: e.target.value })} aria-label="Discount value" />
+            <input style={{ flex: 1, width: 'auto' }} type="number" min="0" step="0.01" placeholder={t('Discount')} value={discount.value}
+              onChange={(e) => setDiscount({ ...discount, value: e.target.value })} aria-label={t('Discount')} />
           </div>
-          <input placeholder="Order note (e.g. less sugar)" value={notes} onChange={(e) => setNotes(e.target.value)} style={{ marginBottom: 8 }} />
-          <div className="total-row"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-          <div className="total-row"><span>Discount</span><span>-{money(discountAmount)}</span></div>
-          <div className="total-row grand-total"><span>Total</span><span>{money(total)}</span></div>
-          <div className="total-row khr-line"><span>In riel</span><span>{riel(toKhr(total))}</span></div>
+          <input placeholder={t('Order note (e.g. less sugar)')} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ marginBottom: 8 }} />
+          <div className="total-row"><span>{t('Subtotal')}</span><span>{money(subtotal)}</span></div>
+          <div className="total-row"><span>{t('Discount')}</span><span>-{money(discountAmount)}</span></div>
+          <div className="total-row grand-total"><span>{t('Total')}</span><span>{money(total)}</span></div>
+          <div className="total-row khr-line"><span>{t('In riel')}</span><span>{riel(toKhr(total))}</span></div>
           <button className="btn btn-primary btn-lg btn-block mt" disabled={!canCheckout} onClick={() => setPaying(true)}>
-            {orderType === 'dine_in' && !tableId && cart.length ? 'Choose a table first' : `Checkout ${money(total)}`}
+            {orderType === 'dine_in' && !tableId && cart.length ? t('Choose a table first') : t('Checkout {amount}', { amount: money(total) })}
           </button>
         </div>
       </aside>
@@ -213,27 +214,27 @@ function OptionsModal({ product, onClose, onAdd }) {
     <Modal title={product.name} onClose={onClose}
       footer={<>
         <div className="qty-box" style={{ marginRight: 'auto' }}>
-          <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Less">−</button>
+          <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label={t('Less')}>−</button>
           <span>{quantity}</span>
-          <button onClick={() => setQuantity(quantity + 1)} aria-label="More">+</button>
+          <button onClick={() => setQuantity(quantity + 1)} aria-label={t('More')}>+</button>
         </div>
-        <button className="btn btn-light" onClick={onClose}>Cancel</button>
+        <button className="btn btn-light" onClick={onClose}>{t('Cancel')}</button>
         <button className="btn btn-primary" disabled={missing.length > 0} onClick={() => onAdd(chosen, quantity)}>
-          Add {quantity} · {money(unitPrice * quantity)}
+          {t('Add {count} · {amount}', { count: quantity, amount: money(unitPrice * quantity) })}
         </button>
       </>}>
       {groups.map((g) => (
         <div key={g.id} className="option-group">
           <div className="option-group-head">
-            <strong>{g.name}</strong>
-            <span className="muted">{g.selection_type === 'multiple' ? 'Choose any' : g.is_required ? 'Required' : 'Choose one'}</span>
+            <strong>{t(g.name)}</strong>
+            <span className="muted">{t(g.selection_type === 'multiple' ? 'Choose any' : g.is_required ? 'Required' : 'Choose one')}</span>
           </div>
           <div className="option-chips">
             {g.options.map((o) => {
               const on = (picked[g.id] || []).includes(o.id)
               return (
                 <button key={o.id} className={`chip ${on ? 'active' : ''}`} aria-pressed={on} onClick={() => toggle(g, o.id)}>
-                  {o.name}{o.price_adjustment ? ` ${o.price_adjustment > 0 ? '+' : '−'}${money(Math.abs(o.price_adjustment))}` : ''}
+                  {t(o.name)}{o.price_adjustment ? ` ${o.price_adjustment > 0 ? '+' : '−'}${money(Math.abs(o.price_adjustment))}` : ''}
                 </button>
               )
             })}
@@ -281,9 +282,9 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
 
   const addLine = () => {
     const max = isKhr ? remainingKhr : remaining
-    if (!amountNum || amountNum <= 0) return toast.error('Enter an amount.')
-    if (amountNum > max + 0.001) return toast.error(`The amount is more than the remaining ${fmt(max)}.`)
-    if (isCash && received && Number(received) < amountNum) return toast.error('Cash received is less than the amount.')
+    if (!amountNum || amountNum <= 0) return toast.error(t('Enter an amount.'))
+    if (amountNum > max + 0.001) return toast.error(t('The amount is more than the remaining {amount}.', { amount: fmt(max) }))
+    if (isCash && received && Number(received) < amountNum) return toast.error(t('Cash received is less than the amount.'))
     const usd = isKhr ? (amountNum >= remainingKhr ? remaining : Math.min(remaining, round2(amountNum / rate))) : amountNum
     const next = [...lines, {
       payment_method_id: method.id, name: method.name, currency, amount: amountNum, usd,
@@ -309,7 +310,7 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
       onSaved(res.data)
     } catch (err) {
       setError(err)
-      toast.error(err.message)
+      toast.error(t(err.message))
     } finally {
       setSaving(false)
     }
@@ -320,33 +321,33 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
     : [...new Set([Math.ceil(amountNum), 5, 10, 20, 50].filter((v) => v >= amountNum))].slice(0, 4)
 
   return (
-    <Modal title="Payment" onClose={onClose} wide
+    <Modal title={t('Payment')} onClose={onClose} wide
       footer={<>
-        <button className="btn btn-light" onClick={onClose}>Back</button>
+        <button className="btn btn-light" onClick={onClose}>{t('Back')}</button>
         <button className="btn btn-light" disabled={saving} onClick={() => submit(false)}
-          title="Save the order to the queue; payments added so far are recorded">
-          {remaining > 0 ? 'Save order, pay later' : 'Pay & send to queue'}
+          title={t('Save the order to the queue; payments added so far are recorded')}>
+          {remaining > 0 ? t('Save order, pay later') : t('Pay & send to queue')}
         </button>
         <button className="btn btn-success" disabled={saving || remaining > 0} onClick={() => submit(true)}>
-          {saving ? 'Saving…' : 'Pay & complete'}
+          {saving ? t('Saving…') : t('Pay & complete')}
         </button>
       </>}>
-      {error && <div className="alert alert-error">{error.message}{error.errors?.stock && <ul>{error.errors.stock.map((s) => <li key={s}>{s}</li>)}</ul>}</div>}
+      {error && <div className="alert alert-error">{t(error.message)}{error.errors?.stock && <ul>{error.errors.stock.map((s) => <li key={s}>{s}</li>)}</ul>}</div>}
       <div className="grid grid-2">
         <div>
-          <div className="muted">Total to pay</div>
+          <div className="muted">{t('Total to pay')}</div>
           <div className="big-number">{money(total)}</div>
-          <div className="khr-line">{riel(toKhr(total, rate))} <span className="muted">· rate {rate.toLocaleString('en-US')} ៛ = $1</span></div>
-          <div className="row mt"><span className="muted">Paid</span><strong>{money(paid)}</strong><span className="spacer" />
-            <span className="muted">Remaining</span>
+          <div className="khr-line">{riel(toKhr(total, rate))} <span className="muted">· {t('rate')} {rate.toLocaleString('en-US')} ៛ = $1</span></div>
+          <div className="row mt"><span className="muted">{t('Paid')}</span><strong>{money(paid)}</strong><span className="spacer" />
+            <span className="muted">{t('Remaining')}</span>
             <strong className={remaining > 0 ? 'text-red' : 'text-green'}>{money(remaining)}{remaining > 0 && ` · ${riel(remainingKhr)}`}</strong></div>
           <div className="mt">
-            {lines.length === 0 ? <p className="muted">No payments added yet. Split the bill across dollars, riel, QR and card as needed.</p> : lines.map((l, i) => (
+            {lines.length === 0 ? <p className="muted">{t('No payments added yet. Split the bill across dollars, riel, QR and card as needed.')}</p> : lines.map((l, i) => (
               <div key={i} className="pay-line">
-                <span>{l.name} ({l.currency === 'KHR' ? '៛' : '$'}){l.reference ? ` · ${l.reference}` : ''}
-                  {l.amount_received > l.amount ? ` · change ${l.currency === 'KHR' ? riel(l.amount_received - l.amount) : money(l.amount_received - l.amount)}` : ''}</span>
+                <span>{t(l.name)} ({l.currency === 'KHR' ? '៛' : '$'}){l.reference ? ` · ${l.reference}` : ''}
+                  {l.amount_received > l.amount ? ` · ${t('change')} ${l.currency === 'KHR' ? riel(l.amount_received - l.amount) : money(l.amount_received - l.amount)}` : ''}</span>
                 <span className="row"><strong>{l.currency === 'KHR' ? riel(l.amount) : money(l.amount)}</strong>
-                  <button className="icon-btn" aria-label="Remove payment" onClick={() => setLines(lines.filter((_, j) => j !== i))}>✕</button></span>
+                  <button className="icon-btn" aria-label={t('Remove payment')} onClick={() => setLines(lines.filter((_, j) => j !== i))}>✕</button></span>
               </div>
             ))}
           </div>
@@ -356,21 +357,21 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
           <div className="pay-methods">
             {methods.map((m) => (
               <button key={m.id} className={`chip ${String(methodId) === String(m.id) ? 'active' : ''}`} onClick={() => setMethodId(m.id)}>
-                {m.code === 'cash' ? '💵' : m.code === 'qr' ? '📱' : '💳'} {m.name}
+                {m.code === 'cash' ? '💵' : m.code === 'qr' ? '📱' : '💳'} {t(m.name)}
               </button>
             ))}
           </div>
           <div className="segmented">
-            <button className={!isKhr ? 'active' : ''} onClick={() => switchCurrency('USD')}>$ Dollar</button>
-            <button className={isKhr ? 'active' : ''} onClick={() => switchCurrency('KHR')}>៛ Riel</button>
+            <button className={!isKhr ? 'active' : ''} onClick={() => switchCurrency('USD')}>$ {t('Dollar')}</button>
+            <button className={isKhr ? 'active' : ''} onClick={() => switchCurrency('KHR')}>៛ {t('Riel')}</button>
           </div>
-          <Field label={`Amount for this payment (${isKhr ? 'riel' : 'dollars'})`}>
+          <Field label={`${t('Amount for this payment')} (${t(isKhr ? 'riel' : 'dollars')})`}>
             <input type="number" min="0" step={isKhr ? '100' : '0.01'} value={amount} onChange={(e) => setAmount(e.target.value)} disabled={remaining <= 0} />
           </Field>
           {isCash ? (
             <>
-              <Field label={`Cash received (${isKhr ? 'riel' : 'dollars'})`}
-                hint={change > 0 ? `Change to give: ${fmt(change)}${!isKhr ? ` (or ${changeMixed(change, rate)})` : ''}` : 'Leave empty if exact'}>
+              <Field label={`${t('Cash received')} (${t(isKhr ? 'riel' : 'dollars')})`}
+                hint={change > 0 ? `${t('Change to give')}: ${fmt(change)}${!isKhr ? ` (${t('or')} ${changeMixed(change, rate)})` : ''}` : t('Leave empty if exact')}>
                 <input type="number" min="0" step={isKhr ? '100' : '0.01'} value={received} onChange={(e) => setReceived(e.target.value)} disabled={remaining <= 0} />
               </Field>
               <div className="quick-cash">{quickCash.map((v) => <button key={v} className="btn btn-light btn-sm" onClick={() => setReceived(String(v))}>{fmt(v)}</button>)}</div>
@@ -380,7 +381,7 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
               <input value={reference} onChange={(e) => setReference(e.target.value)} disabled={remaining <= 0} />
             </Field>
           )}
-          <button className="btn btn-accent" onClick={addLine} disabled={remaining <= 0}>+ Add payment</button>
+          <button className="btn btn-accent" onClick={addLine} disabled={remaining <= 0}>+ {t('Add payment')}</button>
         </div>
       </div>
     </Modal>

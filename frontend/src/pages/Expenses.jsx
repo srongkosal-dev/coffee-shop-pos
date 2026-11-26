@@ -3,6 +3,7 @@ import CrudPage from '../components/CrudPage'
 import { Modal } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import api from '../services/api'
 import { dateOnly, money, today } from '../utils/format'
 
@@ -34,9 +35,9 @@ export default function Expenses() {
         ]}
         summary={(res) => (
           <div className="row mb">
-            <div className="card card-pad"><span className="muted">Total of filtered expenses</span><div className="big-number">{money(res.summary?.total_amount)}</div></div>
+            <div className="card card-pad"><span className="muted">{t('Total of filtered expenses')}</span><div className="big-number">{money(res.summary?.total_amount)}</div></div>
             <span className="spacer" />
-            <button className="btn btn-light" onClick={() => setManaging(true)}>Manage categories</button>
+            <button className="btn btn-light" onClick={() => setManaging(true)}>{t('Manage categories')}</button>
           </div>
         )}
         emptyForm={{ expense_category_id: '', amount: '', expense_date: today(), description: '', reference: '' }}
@@ -59,14 +60,14 @@ function ExpenseCategories({ categories, onClose }) {
   const [name, setName] = useState('')
 
   const run = async (fn, ok) => {
-    try { await fn(); toast.success(ok); categories.reload() } catch (err) { toast.error(err.message) }
+    try { await fn(); toast.success(ok); categories.reload() } catch (err) { toast.error(t(err.message)) }
   }
 
   return (
     <Modal title="Expense categories" onClose={onClose}>
       <form className="row mb" onSubmit={(e) => { e.preventDefault(); run(() => api.post('/expense-categories', { name }), 'Category added.'); setName('') }}>
         <input style={{ flex: 1, width: 'auto' }} required placeholder="New category name" value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn btn-primary">Add</button>
+        <button className="btn btn-primary">{t('Add')}</button>
       </form>
       <ul className="list-plain">
         {(categories.data || []).map((c) => (
@@ -75,7 +76,7 @@ function ExpenseCategories({ categories, onClose }) {
             <span className="row">
               <button className="btn btn-light btn-sm" onClick={() => run(() => api.put(`/expense-categories/${c.id}`, { name: c.name, is_active: !c.is_active }), 'Updated.')}>
                 {c.is_active ? 'Deactivate' : 'Activate'}</button>
-              {c.expenses_count === 0 && <button className="btn btn-danger-ghost btn-sm" onClick={() => run(() => api.delete(`/expense-categories/${c.id}`), 'Deleted.')}>Delete</button>}
+              {c.expenses_count === 0 && <button className="btn btn-danger-ghost btn-sm" onClick={() => run(() => api.delete(`/expense-categories/${c.id}`), 'Deleted.')}>{t('Delete')}</button>}
             </span>
           </li>
         ))}

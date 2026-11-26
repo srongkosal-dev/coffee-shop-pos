@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { LanguageSwitch } from '../context/LanguageContext'
+import { t } from '../i18n'
 
 // Sidebar menu. "roles" = who can see the item.
 const MANAGE = ['admin', 'manager']
@@ -42,15 +44,15 @@ export default function AppLayout() {
           <span className="brand-mark">☕</span>
           <div>
             <div className="brand-name">{settings.shop_name || 'Coffee Shop'}</div>
-            <div className="brand-sub">Point of Sale</div>
+            <div className="brand-sub">{t('Point of Sale')}</div>
           </div>
         </div>
         <nav onClick={() => setOpen(false)}>
           {items.map((item, i) => item.section
-            ? <div key={`s${i}`} className="nav-section">{item.section}</div>
+            ? <div key={`s${i}`} className="nav-section">{t(item.section)}</div>
             : (
               <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}
+                <span className="nav-icon" aria-hidden="true">{item.icon}</span>{t(item.label)}
               </NavLink>
             ))}
         </nav>
@@ -59,14 +61,15 @@ export default function AppLayout() {
 
       <div className="main">
         <header className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setOpen(!open)} aria-label="Open menu">☰</button>
-          <div className="topbar-title">{NAV.find((n) => n.to === location.pathname)?.label || ''}</div>
+          <button className="icon-btn menu-btn" onClick={() => setOpen(!open)} aria-label={t('Open menu')}>☰</button>
+          <div className="topbar-title">{t(NAV.find((n) => n.to === location.pathname)?.label || '')}</div>
           <div className="user-box">
+            <LanguageSwitch />
             <div className="user-info">
               <div className="user-name">{user.name}</div>
-              <div className="user-role">{user.role?.display_name}</div>
+              <div className="user-role">{t(user.role?.display_name)}</div>
             </div>
-            <button className="btn btn-light btn-sm" onClick={logout}>Log out</button>
+            <button className="btn btn-light btn-sm" onClick={logout}>{t('Log out')}</button>
           </div>
         </header>
         <main className="content">

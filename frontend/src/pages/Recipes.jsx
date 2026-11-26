@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { EmptyState, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import api from '../services/api'
 import { money, qty } from '../utils/format'
 
@@ -21,7 +22,7 @@ export default function Recipes() {
     setLoadingRecipe(true)
     api.get(`/products/${productId}/recipe`)
       .then((res) => setLines(res.data.recipe.map((r) => ({ ingredient_id: r.ingredient_id, quantity: r.quantity }))))
-      .catch((err) => toast.error(err.message))
+      .catch((err) => toast.error(t(err.message)))
       .finally(() => setLoadingRecipe(false))
   }, [productId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -36,10 +37,10 @@ export default function Recipes() {
       await api.put(`/products/${productId}/recipe`, {
         ingredients: lines.filter((l) => l.ingredient_id).map((l) => ({ ingredient_id: Number(l.ingredient_id), quantity: Number(l.quantity) })),
       })
-      toast.success('Recipe saved.')
+      toast.success(t('Recipe saved.'))
     } catch (err) {
       setError(err)
-      toast.error(err.message)
+      toast.error(t(err.message))
     } finally {
       setSaving(false)
     }
@@ -52,7 +53,7 @@ export default function Recipes() {
       <PageHeader title="Recipes" subtitle="How much of each ingredient one product uses. Completed sales deduct these amounts from stock." />
       <div className="grid grid-side">
         <div className="card">
-          <div className="card-head"><h3>Products</h3></div>
+          <div className="card-head"><h3>{t('Products')}</h3></div>
           <ul className="list-plain" style={{ padding: '4px 0' }}>
             {(products.data || []).map((p) => (
               <li key={p.id} style={{ padding: 0 }}>
@@ -72,13 +73,13 @@ export default function Recipes() {
               <div className="card-head">
                 <div><h3>{product.name}</h3><span className="muted">Selling price {money(product.price)}</span></div>
                 <div style={{ textAlign: 'right' }}>
-                  <div className="muted">Ingredient cost now</div>
+                  <div className="muted">{t('Ingredient cost now')}</div>
                   <strong>{money(cost)}</strong> <span className="muted">· margin {money(product.price - cost)}</span>
                 </div>
               </div>
               <div className="card-pad">
                 <ErrorBox error={error} />
-                {lines.length === 0 && <p className="muted">No ingredients yet. Products without a recipe do not use stock.</p>}
+                {lines.length === 0 && <p className="muted">{t('No ingredients yet. Products without a recipe do not use stock.')}</p>}
                 {lines.map((line, i) => {
                   const ing = ingredientById[String(line.ingredient_id)]
                   return (
@@ -96,7 +97,7 @@ export default function Recipes() {
                   )
                 })}
                 <div className="row mt">
-                  <button className="btn btn-light" onClick={() => setLines([...lines, { ingredient_id: '', quantity: '' }])}>+ Add ingredient</button>
+                  <button className="btn btn-light" onClick={() => setLines([...lines, { ingredient_id: '', quantity: '' }])}>+ {t('Add ingredient')}</button>
                   <span className="spacer" />
                   <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save recipe'}</button>
                 </div>

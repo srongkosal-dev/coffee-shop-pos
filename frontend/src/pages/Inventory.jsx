@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Badge, EmptyState, ErrorBox, Field, Modal, PageHeader, Pagination, Spinner, StatCard } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import api from '../services/api'
 import { dateTime, label, money, qty } from '../utils/format'
 
@@ -28,7 +29,7 @@ export default function Inventory() {
         unit_cost: adjusting.direction === 'add' && adjusting.unit_cost !== '' ? Number(adjusting.unit_cost) : null,
         note: adjusting.note,
       })
-      toast.success('Stock adjusted.')
+      toast.success(t('Stock adjusted.'))
       setAdjusting(null)
       ingredients.reload()
       movements.reload()
@@ -48,11 +49,11 @@ export default function Inventory() {
       </div>
 
       <div className="card table-card mb">
-        <div className="card-head"><h3>Stock levels</h3></div>
+        <div className="card-head"><h3>{t('Stock levels')}</h3></div>
         {ingredients.loading && !ingredients.data ? <Spinner /> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Ingredient</th><th className="num">In stock</th><th className="num">Minimum</th><th>Status</th><th className="num">Actions</th></tr></thead>
+              <thead><tr><th>{t('Ingredient')}</th><th className="num">{t('In stock')}</th><th className="num">{t('Minimum')}</th><th>{t('Status')}</th><th className="num">{t('Actions')}</th></tr></thead>
               <tbody>
                 {list.map((i) => (
                   <tr key={i.id}>
@@ -61,9 +62,9 @@ export default function Inventory() {
                     <td data-label="Minimum" className="num">{qty(i.minimum_stock, i.unit)}</td>
                     <td data-label="Status">{i.is_low_stock ? <Badge value="unpaid" text="Low stock" /> : <Badge value="paid" text="OK" />}</td>
                     <td data-label="Actions" className="num actions">
-                      <button className="btn btn-light btn-sm" onClick={() => setAdjusting({ ingredient: i, direction: 'add', quantity: '', unit_cost: '', note: '' })}>+ Add</button>
-                      <button className="btn btn-light btn-sm" onClick={() => setAdjusting({ ingredient: i, direction: 'remove', quantity: '', unit_cost: '', note: '' })}>− Remove</button>
-                      <button className="btn btn-light btn-sm" onClick={() => setFilters({ page: 1, ingredient_id: i.id })}>History</button>
+                      <button className="btn btn-light btn-sm" onClick={() => setAdjusting({ ingredient: i, direction: 'add', quantity: '', unit_cost: '', note: '' })}>+ {t('Add')}</button>
+                      <button className="btn btn-light btn-sm" onClick={() => setAdjusting({ ingredient: i, direction: 'remove', quantity: '', unit_cost: '', note: '' })}>− {t('Remove')}</button>
+                      <button className="btn btn-light btn-sm" onClick={() => setFilters({ page: 1, ingredient_id: i.id })}>{t('History')}</button>
                     </td>
                   </tr>
                 ))}
@@ -75,15 +76,15 @@ export default function Inventory() {
 
       <div className="card table-card">
         <div className="card-head">
-          <h3>Stock movements</h3>
+          <h3>{t('Stock movements')}</h3>
           <div className="row">
             <select value={filters.ingredient_id || ''} onChange={(e) => setFilters({ ...filters, ingredient_id: e.target.value, page: 1 })} aria-label="Ingredient filter">
-              <option value="">All ingredients</option>
+              <option value="">{t('All ingredients')}</option>
               {list.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
             </select>
             <select value={filters.type || ''} onChange={(e) => setFilters({ ...filters, type: e.target.value, page: 1 })} aria-label="Type filter">
-              <option value="">All types</option>
-              {['purchase', 'sale', 'sale_reversal', 'adjustment', 'opening'].map((t) => <option key={t} value={t}>{label(t)}</option>)}
+              <option value="">{t('All types')}</option>
+              {['purchase', 'sale', 'sale_reversal', 'adjustment', 'opening'].map((type) => <option key={type} value={type}>{label(type)}</option>)}
             </select>
           </div>
         </div>
@@ -91,7 +92,7 @@ export default function Inventory() {
         {movements.loading && !movements.data ? <Spinner /> : !movements.data?.length ? <EmptyState text="No stock movements." /> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Date</th><th>Ingredient</th><th>Type</th><th className="num">Change</th><th className="num">Unit cost</th><th className="num">Balance</th><th>Note</th><th>By</th></tr></thead>
+              <thead><tr><th>{t('Date')}</th><th>{t('Ingredient')}</th><th>{t('Type')}</th><th className="num">{t('Change')}</th><th className="num">{t('Unit cost')}</th><th className="num">{t('Balance')}</th><th>{t('Note')}</th><th>{t('By')}</th></tr></thead>
               <tbody>
                 {movements.data.map((m) => (
                   <tr key={m.id}>
@@ -114,8 +115,8 @@ export default function Inventory() {
 
       {adjusting && (
         <Modal title={`${adjusting.direction === 'add' ? 'Add' : 'Remove'} stock — ${adjusting.ingredient.name}`} onClose={() => setAdjusting(null)}
-          footer={<><button className="btn btn-light" onClick={() => setAdjusting(null)}>Cancel</button>
-            <button className="btn btn-primary" type="submit" form="adjust-form">Save adjustment</button></>}>
+          footer={<><button className="btn btn-light" onClick={() => setAdjusting(null)}>{t('Cancel')}</button>
+            <button className="btn btn-primary" type="submit" form="adjust-form">{t('Save adjustment')}</button></>}>
           <form id="adjust-form" className="form-grid" onSubmit={submit}>
             {error && !Object.keys(error.errors || {}).length && <div className="alert alert-error field-full">{error.message}</div>}
             <Field label={`Quantity (${adjusting.ingredient.unit})`} error={error?.errors?.quantity?.[0]}
@@ -131,7 +132,7 @@ export default function Inventory() {
               <input required placeholder={adjusting.direction === 'add' ? 'e.g. Stock count correction' : 'e.g. Spilled / expired'} value={adjusting.note}
                 onChange={(e) => setAdjusting({ ...adjusting, note: e.target.value })} />
             </Field>
-            <p className="muted field-full">For goods bought from a supplier, use Purchases instead so the cost is recorded.</p>
+            <p className="muted field-full">{t('For goods bought from a supplier, use Purchases instead so the cost is recorded.')}</p>
           </form>
         </Modal>
       )}

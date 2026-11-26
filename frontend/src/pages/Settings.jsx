@@ -3,6 +3,7 @@ import { EmptyState, Field, PageHeader, Pagination, Spinner } from '../component
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import api from '../services/api'
 import { dateTime } from '../utils/format'
 
@@ -25,7 +26,7 @@ export default function Settings() {
     try {
       await api.put('/settings', form)
       await reloadSettings()
-      toast.success('Settings saved.')
+      toast.success(t('Settings saved.'))
       logs.reload()
     } catch (err) {
       setError(err)
@@ -58,11 +59,11 @@ export default function Settings() {
       </form>
 
       <div className="card table-card">
-        <div className="card-head"><h3>Audit log</h3><button className="btn btn-light btn-sm" onClick={logs.reload}>↻ Refresh</button></div>
+        <div className="card-head"><h3>{t('Audit log')}</h3><button className="btn btn-light btn-sm" onClick={logs.reload}>↻ {t('Refresh')}</button></div>
         {logs.loading && !logs.data ? <Spinner /> : !logs.data?.length ? <EmptyState text="No changes logged yet." /> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Changes</th></tr></thead>
+              <thead><tr><th>{t('When')}</th><th>{t('User')}</th><th>{t('Action')}</th><th>{t('Record')}</th><th>{t('Changes')}</th></tr></thead>
               <tbody>
                 {logs.data.map((l) => (
                   <tr key={l.id}>

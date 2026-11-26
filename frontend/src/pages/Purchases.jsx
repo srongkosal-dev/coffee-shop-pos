@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Badge, EmptyState, ErrorBox, Field, Modal, PageHeader, Pagination, Spinner } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import api from '../services/api'
 import { dateOnly, dateTime, label, money, qty, today } from '../utils/format'
 
@@ -37,7 +38,7 @@ export default function Purchases() {
       items: form.items.filter((i) => i.ingredient_id).map((i) => ({ ingredient_id: Number(i.ingredient_id), quantity: Number(i.quantity), unit_cost: Number(i.unit_cost) })) }
     try {
       await (form.id ? api.put(`/purchases/${form.id}`, body) : api.post('/purchases', body))
-      toast.success('Purchase saved. Mark it received when the goods arrive.')
+      toast.success(t('Purchase saved. Mark it received when the goods arrive.'))
       setForm(null)
       reload()
     } catch (err) {
@@ -57,31 +58,31 @@ export default function Purchases() {
       reload()
       ingredients.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(t(err.message))
     }
   }
 
   const view = async (p) => {
-    try { setViewing((await api.get(`/purchases/${p.id}`)).data) } catch (err) { toast.error(err.message) }
+    try { setViewing((await api.get(`/purchases/${p.id}`)).data) } catch (err) { toast.error(t(err.message)) }
   }
 
   return (
     <div>
       <PageHeader title="Purchases" subtitle="Order ingredients from suppliers and receive them into stock">
-        <button className="btn btn-primary" onClick={openNew}>+ New purchase</button>
+        <button className="btn btn-primary" onClick={openNew}>+ {t('New purchase')}</button>
       </PageHeader>
 
       <div className="filters card">
-        <label className="filter"><span className="field-label">Status</span>
+        <label className="filter"><span className="field-label">{t('Status')}</span>
           <select value={filters.status || ''} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })}>
-            <option value="">All</option><option value="ordered">Ordered</option><option value="received">Received</option><option value="cancelled">Cancelled</option>
+            <option value="">{t('All')}</option><option value="ordered">{t('Ordered')}</option><option value="received">{t('Received')}</option><option value="cancelled">{t('Cancelled')}</option>
           </select></label>
-        <label className="filter"><span className="field-label">Supplier</span>
+        <label className="filter"><span className="field-label">{t('Supplier')}</span>
           <select value={filters.supplier_id || ''} onChange={(e) => setFilters({ ...filters, supplier_id: e.target.value, page: 1 })}>
-            <option value="">All</option>{(suppliers.data || []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="">{t('All')}</option>{(suppliers.data || []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select></label>
-        <label className="filter"><span className="field-label">From</span><input type="date" value={filters.date_from || ''} onChange={(e) => setFilters({ ...filters, date_from: e.target.value, page: 1 })} /></label>
-        <label className="filter"><span className="field-label">To</span><input type="date" value={filters.date_to || ''} onChange={(e) => setFilters({ ...filters, date_to: e.target.value, page: 1 })} /></label>
+        <label className="filter"><span className="field-label">{t('From')}</span><input type="date" value={filters.date_from || ''} onChange={(e) => setFilters({ ...filters, date_from: e.target.value, page: 1 })} /></label>
+        <label className="filter"><span className="field-label">{t('To')}</span><input type="date" value={filters.date_to || ''} onChange={(e) => setFilters({ ...filters, date_to: e.target.value, page: 1 })} /></label>
       </div>
 
       <ErrorBox error={error} />
@@ -89,7 +90,7 @@ export default function Purchases() {
         {loading && !data ? <Spinner /> : !data?.length ? <EmptyState text="No purchases yet." /> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Number</th><th>Supplier</th><th>Date</th><th>Status</th><th className="num">Total</th><th className="num">Actions</th></tr></thead>
+              <thead><tr><th>{t('Number')}</th><th>{t('Supplier')}</th><th>{t('Date')}</th><th>{t('Status')}</th><th className="num">{t('Total')}</th><th className="num">{t('Actions')}</th></tr></thead>
               <tbody>
                 {data.map((p) => (
                   <tr key={p.id}>
@@ -99,8 +100,8 @@ export default function Purchases() {
                     <td data-label="Status"><Badge value={p.status} /></td>
                     <td data-label="Total" className="num">{money(p.total_amount)}</td>
                     <td data-label="Actions" className="num actions">
-                      <button className="btn btn-light btn-sm" onClick={() => view(p)}>View</button>
-                      {p.status === 'ordered' && <button className="btn btn-success btn-sm" onClick={() => act(p, 'receive')}>Receive</button>}
+                      <button className="btn btn-light btn-sm" onClick={() => view(p)}>{t('View')}</button>
+                      {p.status === 'ordered' && <button className="btn btn-success btn-sm" onClick={() => act(p, 'receive')}>{t('Receive')}</button>}
                     </td>
                   </tr>
                 ))}
@@ -114,7 +115,7 @@ export default function Purchases() {
       {form && (
         <Modal title={form.id ? 'Edit purchase' : 'New purchase'} onClose={() => setForm(null)} wide
           footer={<><span className="spacer" /><strong style={{ marginRight: 12 }}>Total {money(total)}</strong>
-            <button className="btn btn-light" onClick={() => setForm(null)}>Cancel</button>
+            <button className="btn btn-light" onClick={() => setForm(null)}>{t('Cancel')}</button>
             <button className="btn btn-primary" type="submit" form="purchase-form" disabled={busy}>{busy ? 'Saving…' : 'Save purchase'}</button></>}>
           <form id="purchase-form" onSubmit={save}>
             {formError && <div className="alert alert-error">{formError.message}</div>}
@@ -127,7 +128,7 @@ export default function Purchases() {
               <Field label="Purchase date *"><input type="date" required value={form.purchase_date} onChange={(e) => setForm({ ...form, purchase_date: e.target.value })} /></Field>
               <Field label="Notes" full><input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             </div>
-            <h3 className="mb">Items</h3>
+            <h3 className="mb">{t('Items')}</h3>
             {form.items.map((item, idx) => {
               const ing = ingredientById[String(item.ingredient_id)]
               return (
@@ -143,7 +144,7 @@ export default function Purchases() {
               )
             })}
             {Object.entries(formError?.errors || {}).filter(([k]) => k.startsWith('items')).map(([k, v]) => <div key={k} className="field-error">{v[0]}</div>)}
-            <button type="button" className="btn btn-light" onClick={() => setForm({ ...form, items: [...form.items, { ingredient_id: '', quantity: '', unit_cost: '' }] })}>+ Add item</button>
+            <button type="button" className="btn btn-light" onClick={() => setForm({ ...form, items: [...form.items, { ingredient_id: '', quantity: '', unit_cost: '' }] })}>+ {t('Add item')}</button>
             <p className="muted mt">Tip: cost per unit is in the ingredient's unit, e.g. 1 kg of beans for $20 entered in grams = 1000 g at $0.02.</p>
           </form>
         </Modal>
@@ -152,21 +153,21 @@ export default function Purchases() {
       {viewing && (
         <Modal title={`Purchase ${viewing.purchase_number}`} onClose={() => setViewing(null)} wide
           footer={<>
-            {viewing.status === 'ordered' && <button className="btn btn-danger-ghost" onClick={() => act(viewing, 'cancel')}>Cancel order</button>}
+            {viewing.status === 'ordered' && <button className="btn btn-danger-ghost" onClick={() => act(viewing, 'cancel')}>{t('Cancel order')}</button>}
             <span className="spacer" />
-            {viewing.status === 'ordered' && <button className="btn btn-light" onClick={() => openEdit(viewing)}>Edit</button>}
-            {viewing.status === 'ordered' && <button className="btn btn-success" onClick={() => act(viewing, 'receive')}>Mark received</button>}
+            {viewing.status === 'ordered' && <button className="btn btn-light" onClick={() => openEdit(viewing)}>{t('Edit')}</button>}
+            {viewing.status === 'ordered' && <button className="btn btn-success" onClick={() => act(viewing, 'receive')}>{t('Mark received')}</button>}
           </>}>
           <div className="detail-grid">
-            <div><span>Supplier</span>{viewing.supplier?.name}</div>
-            <div><span>Date</span>{dateOnly(viewing.purchase_date)}</div>
-            <div><span>Status</span><Badge value={viewing.status} /></div>
-            <div><span>Created by</span>{viewing.created_by}</div>
-            <div><span>Received</span>{viewing.received_at ? `${dateTime(viewing.received_at)} by ${viewing.received_by}` : '—'}</div>
-            <div><span>Notes</span>{viewing.notes || '—'}</div>
+            <div><span>{t('Supplier')}</span>{viewing.supplier?.name}</div>
+            <div><span>{t('Date')}</span>{dateOnly(viewing.purchase_date)}</div>
+            <div><span>{t('Status')}</span><Badge value={viewing.status} /></div>
+            <div><span>{t('Created by')}</span>{viewing.created_by}</div>
+            <div><span>{t('Received')}</span>{viewing.received_at ? `${dateTime(viewing.received_at)} by ${viewing.received_by}` : '—'}</div>
+            <div><span>{t('Notes')}</span>{viewing.notes || '—'}</div>
           </div>
           <table className="table">
-            <thead><tr><th>Ingredient</th><th className="num">Quantity</th><th className="num">Cost / unit</th><th className="num">Line total</th></tr></thead>
+            <thead><tr><th>{t('Ingredient')}</th><th className="num">{t('Quantity')}</th><th className="num">{t('Cost / unit')}</th><th className="num">{t('Line total')}</th></tr></thead>
             <tbody>
               {viewing.items.map((i) => (
                 <tr key={i.id}><td data-label="Ingredient">{i.ingredient_name}</td><td data-label="Quantity" className="num">{qty(i.quantity, i.unit)}</td>
@@ -174,7 +175,7 @@ export default function Purchases() {
               ))}
             </tbody>
           </table>
-          <div className="total-row grand-total"><span>Total</span><span>{money(viewing.total_amount)}</span></div>
+          <div className="total-row grand-total"><span>{t('Total')}</span><span>{money(viewing.total_amount)}</span></div>
           <p className="muted">{label(viewing.status) === 'Received' ? 'This purchase has been added to stock.' : ''}</p>
         </Modal>
       )}

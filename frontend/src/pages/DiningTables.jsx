@@ -1,19 +1,20 @@
 import CrudPage from '../components/CrudPage'
 import { Badge } from '../components/ui'
 import { useToast } from '../context/ToastContext'
+import { t } from '../i18n'
 import api from '../services/api'
 
 export default function DiningTables() {
   const toast = useToast()
 
   // Manually free a table (e.g. guests left without an open order).
-  const free = async (t, reload) => {
+  const free = async (tb, reload) => {
     try {
-      await api.put(`/dining-tables/${t.id}`, { table_number: t.table_number, capacity: t.capacity, status: 'available' })
-      toast.success(`Table ${t.table_number} is now available.`)
+      await api.put(`/dining-tables/${tb.id}`, { table_number: tb.table_number, capacity: tb.capacity, status: 'available' })
+      toast.success(t('Table {number} is now available.', { number: tb.table_number }))
       reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(t(err.message))
     }
   }
 
@@ -25,15 +26,15 @@ export default function DiningTables() {
       endpoint="/dining-tables"
       paginated={false}
       columns={[
-        { key: 'table_number', label: 'Table', render: (t) => <span className="cell-strong">{t.table_number}</span> },
+        { key: 'table_number', label: 'Table', render: (tb) => <span className="cell-strong">{tb.table_number}</span> },
         { key: 'capacity', label: 'Seats', align: 'right' },
-        { key: 'status', label: 'Status', render: (t) => <Badge value={t.status} /> },
-        { key: 'is_active', label: 'In use', render: (t) => (t.is_active ? 'Yes' : 'No') },
+        { key: 'status', label: 'Status', render: (tb) => <Badge value={tb.status} /> },
+        { key: 'is_active', label: 'In use', render: (tb) => t(tb.is_active ? 'Yes' : 'No') },
       ]}
       filters={[{ name: 'status', label: 'Status', type: 'select', options: [{ value: 'available', label: 'Available' }, { value: 'occupied', label: 'Occupied' }] }]}
-      rowActions={(t, reload) => t.status === 'occupied' && <button className="btn btn-light btn-sm" onClick={() => free(t, reload)}>Mark free</button>}
+      rowActions={(tb, reload) => tb.status === 'occupied' && <button className="btn btn-light btn-sm" onClick={() => free(tb, reload)}>{t('Mark free')}</button>}
       emptyForm={{ table_number: '', capacity: 2, is_active: true }}
-      toForm={(t) => ({ table_number: t.table_number, capacity: t.capacity, is_active: t.is_active })}
+      toForm={(tb) => ({ table_number: tb.table_number, capacity: tb.capacity, is_active: tb.is_active })}
       fields={[
         { name: 'table_number', label: 'Table number', required: true },
         { name: 'capacity', label: 'Seating capacity', type: 'number', min: '1', required: true },

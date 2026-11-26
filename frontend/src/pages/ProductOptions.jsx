@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Badge, EmptyState, ErrorBox, Field, Modal, PageHeader, Spinner } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
+import { t } from '../i18n'
 import api from '../services/api'
 import { money } from '../utils/format'
 
@@ -55,7 +56,7 @@ export default function ProductOptions() {
     }
     try {
       await (form.id ? api.put(`/modifier-groups/${form.id}`, body) : api.post('/modifier-groups', body))
-      toast.success('Options saved.')
+      toast.success(t('Options saved.'))
       setForm(null)
       reload()
     } catch (err) {
@@ -71,13 +72,13 @@ export default function ProductOptions() {
       const res = await api.delete(`/modifier-groups/${g.id}`)
       toast.success(res?.message || 'Deleted.')
       reload()
-    } catch (err) { toast.error(err.message) }
+    } catch (err) { toast.error(t(err.message)) }
   }
 
   return (
     <div>
       <PageHeader title="Product Options" subtitle="Sugar level, ice level, size and add-ons asked at the counter. Options can change the price and the stock used.">
-        <button className="btn btn-primary" onClick={openNew}>+ New option group</button>
+        <button className="btn btn-primary" onClick={openNew}>+ {t('New option group')}</button>
       </PageHeader>
       <ErrorBox error={error} />
 
@@ -94,8 +95,8 @@ export default function ProductOptions() {
                   </span>
                 </div>
                 <div className="row">
-                  <button className="btn btn-light btn-sm" onClick={() => openEdit(g)}>Edit</button>
-                  <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(g)}>Delete</button>
+                  <button className="btn btn-light btn-sm" onClick={() => openEdit(g)}>{t('Edit')}</button>
+                  <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(g)}>{t('Delete')}</button>
                 </div>
               </div>
               <div className="card-pad option-chips">
@@ -113,7 +114,7 @@ export default function ProductOptions() {
 
       {form && (
         <Modal title={form.id ? `Edit ${form.name}` : 'New option group'} onClose={() => setForm(null)} wide
-          footer={<><button className="btn btn-light" onClick={() => setForm(null)}>Cancel</button>
+          footer={<><button className="btn btn-light" onClick={() => setForm(null)}>{t('Cancel')}</button>
             <button className="btn btn-primary" type="submit" form="options-form" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button></>}>
           <form id="options-form" onSubmit={save}>
             {formError && <div className="alert alert-error">{formError.message}</div>}
@@ -121,8 +122,8 @@ export default function ProductOptions() {
               <Field label="Group name *" error={formError?.errors?.name?.[0]}><input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Sugar level" /></Field>
               <Field label="Choice type">
                 <select value={form.selection_type} onChange={(e) => setForm({ ...form, selection_type: e.target.value })}>
-                  <option value="single">Choose one (sugar, ice, size)</option>
-                  <option value="multiple">Choose any (add-ons)</option>
+                  <option value="single">{t('Choose one (sugar, ice, size)')}</option>
+                  <option value="multiple">{t('Choose any (add-ons)')}</option>
                 </select>
               </Field>
               <Field label="Scales this ingredient" hint="e.g. Sugar level → Sugar, Ice level → Ice. Leave empty for size and add-ons.">
@@ -136,10 +137,10 @@ export default function ProductOptions() {
               <span className="check"><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active</span>
             </div>
 
-            <h3 className="mb">Options</h3>
+            <h3 className="mb">{t('Options')}</h3>
             <div className="table-wrap mb">
               <table className="table">
-                <thead><tr><th>Name</th><th>Price +/−</th><th title="Multiplies the scaled ingredient: 0.5 = half">Ingredient ×</th><th title="Multiplies the whole recipe: 1.3 = 30% more">Recipe ×</th><th>Extra ingredient</th><th>Extra qty</th><th>Default</th><th></th></tr></thead>
+                <thead><tr><th>{t('Name')}</th><th>Price +/−</th><th title="Multiplies the scaled ingredient: 0.5 = half">Ingredient ×</th><th title="Multiplies the whole recipe: 1.3 = 30% more">Recipe ×</th><th>{t('Extra ingredient')}</th><th>{t('Extra qty')}</th><th>{t('Default')}</th><th></th></tr></thead>
                 <tbody>
                   {form.options.map((o, i) => (
                     <tr key={o.id || `new-${i}`}>
@@ -162,9 +163,9 @@ export default function ProductOptions() {
               </table>
             </div>
             {formError?.errors?.options && <div className="field-error mb">{formError.errors.options[0]}</div>}
-            <button type="button" className="btn btn-light mb" onClick={() => setForm({ ...form, options: [...form.options, { ...blankOption }] })}>+ Add option</button>
+            <button type="button" className="btn btn-light mb" onClick={() => setForm({ ...form, options: [...form.options, { ...blankOption }] })}>+ {t('Add option')}</button>
 
-            <h3 className="mb mt">Ask this for these products</h3>
+            <h3 className="mb mt">{t('Ask this for these products')}</h3>
             <div className="option-chips">
               {(products.data || []).map((p) => {
                 const on = form.product_ids.includes(p.id)

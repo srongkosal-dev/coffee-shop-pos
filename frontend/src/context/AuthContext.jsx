@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api, { tokenStore } from '../services/api'
-import { setCurrencySymbol } from '../utils/format'
+import { setCurrencySymbol, setRielSettings } from '../utils/format'
 
 // Holds the logged-in user and shop settings for the whole app.
 const AuthContext = createContext(null)
@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
     const res = await api.get('/settings')
     setSettings(res.data)
     setCurrencySymbol(res.data.currency_symbol)
+    setRielSettings(res.data.exchange_rate, res.data.khr_rounding)
   }, [])
 
   // On page load: if a token is saved, ask the API who we are.

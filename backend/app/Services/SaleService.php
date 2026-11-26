@@ -29,6 +29,7 @@ class SaleService
         private PaymentService $payments,
         private InventoryService $inventory,
         private ModifierService $modifiers,
+        private CurrencyService $currency,
     ) {
     }
 
@@ -89,6 +90,7 @@ class SaleService
                 'discount_amount' => $discount,
                 'total_amount' => round($subtotal - $discount, 2),
                 'notes' => $data['notes'] ?? null,
+                'exchange_rate' => $this->currency->rate(),   // today's riel rate, kept with the sale
             ]);
             // Invoice number based on the id, e.g. INV-20261122-000015
             $sale->update(['invoice_number' => 'INV-'.now()->format('Ymd').'-'.str_pad($sale->id, 6, '0', STR_PAD_LEFT)]);

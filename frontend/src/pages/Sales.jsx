@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
 import api from '../services/api'
-import { dateTime, label, money } from '../utils/format'
+import { dateTime, label, money, riel } from '../utils/format'
 
 /** Order queue (open orders) + full sales history with filters. */
 export default function Sales() {
@@ -168,8 +168,9 @@ function SaleDetail({ id, onClose, onChanged }) {
               <ul className="list-plain">
                 {sale.payments.map((p) => (
                   <li key={p.id}>
-                    <span>{p.method?.name} {p.reference && <span className="muted">· {p.reference}</span>}<br /><span className="muted">{dateTime(p.paid_at)}</span></span>
-                    <span style={{ textAlign: 'right' }}>{money(p.amount)}<br /><Badge value={p.status} /></span>
+                    <span>{p.method?.name}{p.currency === 'KHR' ? ' (៛)' : ''} {p.reference && <span className="muted">· {p.reference}</span>}<br />
+                      <span className="muted">{dateTime(p.paid_at)}{p.change_khr ? ` · change ${riel(p.change_khr)}` : p.change_amount > 0 ? ` · change ${money(p.change_amount)}` : ''}</span></span>
+                    <span style={{ textAlign: 'right' }}>{p.currency === 'KHR' ? <>{riel(p.amount_khr)}<span className="muted"> = {money(p.amount)}</span></> : money(p.amount)}<br /><Badge value={p.status} /></span>
                   </li>
                 ))}
               </ul>
@@ -181,11 +182,15 @@ function SaleDetail({ id, onClose, onChanged }) {
                     {(methods.data || []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                   </select>
                 </Field>
-                <Field label={`Amount (max ${money(sale.balance_due)})`}>
-                  <input type="number" step="0.01" min="0.01" max={sale.balance_due} required value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
+                <div className="segmented">
+                  <button type="button" className={pay.currency !== 'KHR' ? 'active' : ''} onClick={() => setPay({ ...pay, currency: 'USD', amount: sale.balance_due, amount_received: '' })}>$ Dollar</button>
+                  <button type="button" className={pay.currency === 'KHR' ? 'active' : ''} onClick={() => setPay({ ...pay, currency: 'KHR', amount: sale.balance_due_khr, amount_received: '' })}>៛ Riel</button>
+                </div>
+                <Field label={pay.currency === 'KHR' ? `Amount in riel (max ${riel(sale.balance_due_khr)})` : `Amount (max ${money(sale.balance_due)})`}>
+                  <input type="number" step={pay.currency === 'KHR' ? '100' : '0.01'} min="0.01" required value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
                 </Field>
                 {selectedMethod?.code === 'cash' ? (
-                  <Field label="Cash received"><input type="number" step="0.01" value={pay.amount_received} onChange={(e) => setPay({ ...pay, amount_received: e.target.value })} /></Field>
+                  <Field label={`Cash received (${pay.currency === 'KHR' ? 'riel' : 'dollars'})`}><input type="number" step={pay.currency === 'KHR' ? '100' : '0.01'} value={pay.amount_received} onChange={(e) => setPay({ ...pay, amount_received: e.target.value })} /></Field>
                 ) : (
                   <Field label="Reference"><input value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} /></Field>
                 )}
@@ -197,8 +202,9 @@ function SaleDetail({ id, onClose, onChanged }) {
             <div className="total-row"><span>Subtotal</span><span>{money(sale.subtotal)}</span></div>
             <div className="total-row"><span>Discount</span><span>-{money(sale.discount_amount)}</span></div>
             <div className="total-row grand-total"><span>Total</span><span>{money(sale.total_amount)}</span></div>
+            <div className="total-row khr-line"><span>In riel (rate {Number(sale.exchange_rate).toLocaleString('en-US')})</span><span>{riel(sale.total_khr)}</span></div>
             <div className="total-row"><span>Paid</span><span>{money(sale.paid_amount)}</span></div>
-            <div className="total-row"><span>Balance due</span><strong className={sale.balance_due > 0 ? 'text-red' : ''}>{money(sale.balance_due)}</strong></div>
+            <div className="total-row"><span>Balance due</span><strong className={sale.balance_due > 0 ? 'text-red' : ''}>{money(sale.balance_due)}{sale.balance_due > 0 && ` · ${riel(sale.balance_due_khr)}`}</strong></div>
             {sale.total_cost !== undefined && sale.status === 'completed' && (
               <div className="total-row muted"><span>Cost of goods</span><span>{money(sale.total_cost)}</span></div>
             )}

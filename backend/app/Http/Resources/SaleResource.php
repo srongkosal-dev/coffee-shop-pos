@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Payment;
+use App\Services\CurrencyService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,8 +30,11 @@ class SaleResource extends JsonResource
             'subtotal' => (float) $this->subtotal,
             'discount_amount' => (float) $this->discount_amount,
             'total_amount' => (float) $this->total_amount,
+            'exchange_rate' => $rate = (float) ($this->exchange_rate ?: app(CurrencyService::class)->rate()),
+            'total_khr' => app(CurrencyService::class)->toKhr((float) $this->total_amount, $rate),
             'paid_amount' => $paid,
             'balance_due' => $paid === null ? null : round((float) $this->total_amount - $paid, 2),
+            'balance_due_khr' => $paid === null ? null : app(CurrencyService::class)->toKhr(max(0, (float) $this->total_amount - $paid), $rate),
             'change_amount' => $this->whenLoaded('payments', fn () => round((float) $this->payments->where('status', Payment::SUCCESS)->sum('change_amount'), 2)),
             // Cost and profit are only shown to managers and admins.
             'total_cost' => $this->when($canSeeCost, fn () => round((float) $this->total_cost, 2)),

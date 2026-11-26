@@ -45,6 +45,14 @@ export default function Settings() {
         <Field label="Currency symbol *" error={error?.errors?.currency_symbol?.[0]}><input required maxLength={5} {...f('currency_symbol')} /></Field>
         <Field label="Address"><input {...f('shop_address')} /></Field>
         <Field label="Phone"><input {...f('shop_phone')} /></Field>
+        <Field label="Exchange rate (riel per $1) *" error={error?.errors?.exchange_rate?.[0]} hint="Used for new sales; old sales keep their own rate.">
+          <input type="number" min="1" step="1" required {...f('exchange_rate')} />
+        </Field>
+        <Field label="Round riel to the nearest" error={error?.errors?.khr_rounding?.[0]}>
+          <select {...f('khr_rounding')}>
+            {[100, 500, 1000, 50, 1].map((v) => <option key={v} value={v}>{v.toLocaleString('en-US')} ៛</option>)}
+          </select>
+        </Field>
         <Field label="Receipt footer" full><input {...f('receipt_footer')} /></Field>
         <div className="field-full row"><span className="spacer" /><button className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save settings'}</button></div>
       </form>

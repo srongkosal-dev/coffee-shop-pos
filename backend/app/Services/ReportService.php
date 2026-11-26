@@ -136,6 +136,21 @@ class ReportService
             $payments[$code] = round((float) ($byMethod[$code] ?? 0), 2);
         }
 
+        // Cash kept in the drawer, by currency (what the cashier should count).
+        $cash = Payment::query()
+            ->join('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
+            ->whereIn('payments.sale_id', (clone $sales)->select('id'))
+            ->where('payments.status', Payment::SUCCESS)
+            ->where('payment_methods.code', 'cash')
+            ->groupBy('payments.currency')
+            ->selectRaw('payments.currency as currency, SUM(payments.amount) as usd, SUM(payments.amount_khr) as khr')
+            ->get()->keyBy('currency');
+        $cashDrawer = [
+            'usd' => round((float) ($cash['USD']->usd ?? 0), 2),
+            'khr' => (int) ($cash['KHR']->khr ?? 0),
+            'khr_in_usd' => round((float) ($cash['KHR']->usd ?? 0), 2),
+        ];
+
         // Products sold, best sellers first.
         $products = SaleDetail::query()
             ->whereIn('sale_id', (clone $sales)->select('id'))
@@ -172,6 +187,7 @@ class ReportService
             'net_profit' => round($gross - $expenses, 2),
             'result' => $gross - $expenses >= 0 ? 'profit' : 'loss',
             'payments' => $payments,
+            'cash_drawer' => $cashDrawer,
             'order_types' => $orderTypes,
             'products_sold' => $products->sum('quantity'),
             'products' => $products,

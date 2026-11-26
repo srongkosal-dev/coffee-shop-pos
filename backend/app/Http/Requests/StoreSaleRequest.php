@@ -30,6 +30,7 @@ class StoreSaleRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:500'],
             'payments' => ['nullable', 'array'],
             'payments.*.payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
+            'payments.*.currency' => ['nullable', Rule::in(['USD', 'KHR'])],
             'payments.*.amount' => ['required', 'numeric', 'gt:0'],
             'payments.*.amount_received' => ['nullable', 'numeric', 'gt:0'],
             'payments.*.reference' => ['nullable', 'string', 'max:100'],

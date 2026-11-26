@@ -14,6 +14,7 @@ class Payment extends Model
     protected $fillable = [
         'sale_id', 'payment_method_id', 'user_id', 'amount', 'amount_received',
         'change_amount', 'status', 'reference', 'paid_at',
+        'currency', 'exchange_rate', 'amount_khr', 'received_khr', 'change_khr',
     ];
 
     protected function casts(): array
@@ -22,6 +23,10 @@ class Payment extends Model
             'amount' => 'decimal:2',
             'amount_received' => 'decimal:2',
             'change_amount' => 'decimal:2',
+            'exchange_rate' => 'decimal:2',
+            'amount_khr' => 'integer',
+            'received_khr' => 'integer',
+            'change_khr' => 'integer',
             'paid_at' => 'datetime',
         ];
     }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { EmptyState, ErrorBox, PageHeader, Spinner, StatCard, Tabs } from '../components/ui'
 import { useApi } from '../hooks/useApi'
-import { money, thisMonth, today } from '../utils/format'
+import { money, riel, thisMonth, today } from '../utils/format'
 
 const COLORS = { revenue: '#8a5a3b', cogs: '#d9b98c', net: '#2f7a4a', expenses: '#b23a2e' }
 
@@ -43,6 +43,15 @@ export default function Reports() {
                 <li><span>📱 QR Payment</span><strong>{money(r.payments.qr)}</strong></li>
                 <li><span>💳 Card</span><strong>{money(r.payments.card)}</strong></li>
               </ul>
+              {r.cash_drawer && (
+                <>
+                  <h3 className="mb mt">Cash in the drawer</h3>
+                  <ul className="list-plain">
+                    <li><span>Dollars</span><strong>{money(r.cash_drawer.usd)}</strong></li>
+                    <li><span>Riel</span><strong>{riel(r.cash_drawer.khr)} <span className="muted">≈ {money(r.cash_drawer.khr_in_usd)}</span></strong></li>
+                  </ul>
+                </>
+              )}
             </div>
             <div className="card card-pad">
               <h3 className="mb">Dine-in vs takeaway</h3>

@@ -16,6 +16,8 @@ class PaymentRequest extends FormRequest
     {
         return [
             'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
+            // USD or KHR. amount and amount_received are in this currency.
+            'currency' => ['nullable', Rule::in(['USD', 'KHR'])],
             'amount' => ['required', 'numeric', 'gt:0'],
             'amount_received' => ['nullable', 'numeric', 'gt:0'],
             'reference' => ['nullable', 'string', 'max:100'],

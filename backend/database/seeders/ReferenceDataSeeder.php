@@ -39,6 +39,8 @@ class ReferenceDataSeeder extends Seeder
             'shop_phone' => '',
             'currency_symbol' => '$',
             'receipt_footer' => 'Thank you! See you again.',
+            'exchange_rate' => '4100',   // riel per 1 USD
+            'khr_rounding' => '100',     // round riel to the nearest 100
         ];
         foreach ($defaults as $key => $value) {
             Setting::firstOrCreate(['key' => $key], ['value' => $value]);

@@ -23,7 +23,7 @@ class Sale extends Model
     protected $fillable = [
         'invoice_number', 'user_id', 'order_type', 'dining_table_id', 'status', 'payment_status',
         'subtotal', 'discount_amount', 'total_amount', 'total_cost', 'notes',
-        'completed_at', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'completed_at', 'cancelled_at', 'cancelled_by', 'cancel_reason', 'exchange_rate',
     ];
 
     protected function casts(): array
@@ -33,6 +33,7 @@ class Sale extends Model
             'discount_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'total_cost' => 'decimal:4',
+            'exchange_rate' => 'decimal:2',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];

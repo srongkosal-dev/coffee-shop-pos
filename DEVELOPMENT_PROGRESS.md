@@ -29,3 +29,4 @@
 - 2026-11-22: Stage 11 done. Browser check: a 2 x Cappuccino cash sale completed, receipt shown, stock and daily report updated (COGS includes cups).
 - 2026-11-22: Stage 12 done. Known lint notes: two data-loading effects set a loading flag (harmless).
 - 2026-11-22: Added drink options (sugar level, ice level, size, add-ons) as configurable modifier groups. Options change price and stock use, are copied onto sale lines, shown on receipts and in sales history. Product Options admin page. 91 tests passing.
+- 2026-11-26: Login help (show password, trim spaces, pos:reset-password command, reset-admin-password.bat). Added riel + dollar payments (exchange rate setting, KHR rounding, rate saved per sale, KHR payments with change, cash drawer by currency in reports, receipt in both currencies). 102 tests passing.

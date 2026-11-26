@@ -9,6 +9,26 @@ export const money = (value) => {
   return `${sign}${currency}${Math.abs(n).toFixed(2)}`
 }
 
+// ---- Riel (KHR) ----
+let khrRate = 4100   // riel per 1 USD (from Settings)
+let khrStep = 100    // round riel to the nearest 100
+export const setRielSettings = (rate, step) => {
+  khrRate = Number(rate) > 0 ? Number(rate) : 4100
+  khrStep = Number(step) > 0 ? Number(step) : 100
+}
+export const getRate = () => khrRate
+/** USD → riel rounded to the nearest note, e.g. 5.50 → 22,600 */
+export const toKhr = (usd, rate = khrRate) => Math.round((Number(usd || 0) * rate) / khrStep) * khrStep
+/** 22600 → "22,600 ៛" */
+export const riel = (value) => `${Math.round(Number(value || 0)).toLocaleString('en-US')} ៛`
+/** Dollar change split the Cambodian way: whole dollars + the cents in riel ($4.50 → "$4 + 2,100 ៛"). */
+export const changeMixed = (usd, rate = khrRate) => {
+  const dollars = Math.floor(Number(usd || 0) + 1e-9)
+  const rest = toKhr(Number(usd) - dollars, rate)
+  if (!rest) return `$${dollars}`
+  return dollars ? `$${dollars} + ${riel(rest)}` : riel(rest)
+}
+
 export const qty = (value, unit = '') => {
   const n = Number(value || 0)
   const text = Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { maximumFractionDigits: 3 })

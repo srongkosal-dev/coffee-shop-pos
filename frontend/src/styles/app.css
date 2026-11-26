@@ -222,6 +222,7 @@ input[type='checkbox'] { width: auto; }
 .cart-items { overflow-y: auto; flex: 1; min-height: 120px; }
 .cart-item { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); }
 .cart-item-name { font-weight: 600; font-size: .9rem; }
+.khr-line { color: var(--mocha); font-weight: 600; font-variant-numeric: tabular-nums; }
 .cart-options { font-size: .78rem; color: var(--mocha); margin-top: 1px; }
 .option-group { margin-bottom: 18px; }
 .option-group-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }

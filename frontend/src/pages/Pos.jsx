@@ -4,7 +4,7 @@ import { EmptyState, ErrorBox, Field, Modal, Spinner } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useApi } from '../hooks/useApi'
 import api from '../services/api'
-import { money } from '../utils/format'
+import { changeMixed, getRate, money, riel, toKhr } from '../utils/format'
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100
 
@@ -155,6 +155,7 @@ export default function Pos() {
           <div className="total-row"><span>Subtotal</span><span>{money(subtotal)}</span></div>
           <div className="total-row"><span>Discount</span><span>-{money(discountAmount)}</span></div>
           <div className="total-row grand-total"><span>Total</span><span>{money(total)}</span></div>
+          <div className="total-row khr-line"><span>In riel</span><span>{riel(toKhr(total))}</span></div>
           <button className="btn btn-primary btn-lg btn-block mt" disabled={!canCheckout} onClick={() => setPaying(true)}>
             {orderType === 'dine_in' && !tableId && cart.length ? 'Choose a table first' : `Checkout ${money(total)}`}
           </button>
@@ -243,13 +244,21 @@ function OptionsModal({ product, onClose, onAdd }) {
   )
 }
 
-/** Split payments: add as many cash / QR / card lines as needed. */
+
+/**
+ * Split payments in dollars or riel: add as many cash / QR / card lines as needed.
+ * Riel amounts are rounded to the nearest 100; paying the whole riel balance
+ * settles the bill exactly (the server applies the same rule).
+ */
 function PaymentModal({ total, methods, order, onClose, onSaved }) {
   const toast = useToast()
-  const [lines, setLines] = useState([])
-  const paid = round2(lines.reduce((s, l) => s + l.amount, 0))
+  const rate = getRate()
+  const [lines, setLines] = useState([]) // each line keeps its USD value in `usd`
+  const paid = round2(lines.reduce((s, l) => s + l.usd, 0))
   const remaining = round2(total - paid)
+  const remainingKhr = toKhr(remaining, rate)
   const [methodId, setMethodId] = useState(methods[0]?.id || '')
+  const [currency, setCurrency] = useState('USD')
   const [amount, setAmount] = useState(String(total.toFixed(2)))
   const [received, setReceived] = useState('')
   const [reference, setReference] = useState('')
@@ -258,21 +267,32 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
 
   const method = methods.find((m) => String(m.id) === String(methodId))
   const isCash = method?.code === 'cash'
-  const amountNum = round2(amount)
-  const change = isCash && received ? round2(Number(received) - amountNum) : 0
+  const isKhr = currency === 'KHR'
+  const amountNum = isKhr ? Math.round(Number(amount || 0)) : round2(amount)
+  const change = isCash && received ? (isKhr ? Math.round(Number(received) - amountNum) : round2(Number(received) - amountNum)) : 0
+  const fmt = (v) => (isKhr ? riel(v) : money(v))
+
+  // Switching currency refills the amount with what is still owed in that currency.
+  const switchCurrency = (c) => {
+    setCurrency(c)
+    setReceived('')
+    setAmount(remaining > 0 ? (c === 'KHR' ? String(remainingKhr) : remaining.toFixed(2)) : '')
+  }
 
   const addLine = () => {
+    const max = isKhr ? remainingKhr : remaining
     if (!amountNum || amountNum <= 0) return toast.error('Enter an amount.')
-    if (amountNum > remaining + 0.001) return toast.error(`The amount is more than the remaining ${money(remaining)}.`)
+    if (amountNum > max + 0.001) return toast.error(`The amount is more than the remaining ${fmt(max)}.`)
     if (isCash && received && Number(received) < amountNum) return toast.error('Cash received is less than the amount.')
+    const usd = isKhr ? (amountNum >= remainingKhr ? remaining : Math.min(remaining, round2(amountNum / rate))) : amountNum
     const next = [...lines, {
-      payment_method_id: method.id, name: method.name, amount: amountNum,
-      amount_received: isCash ? round2(received || amountNum) : null,
+      payment_method_id: method.id, name: method.name, currency, amount: amountNum, usd,
+      amount_received: isCash ? (isKhr ? Math.round(Number(received || amountNum)) : round2(received || amountNum)) : null,
       reference: !isCash ? reference || null : null,
     }]
     setLines(next)
-    const left = round2(total - next.reduce((s, l) => s + l.amount, 0))
-    setAmount(left > 0 ? left.toFixed(2) : '')
+    const left = round2(total - next.reduce((s, l) => s + l.usd, 0))
+    setAmount(left > 0 ? (isKhr ? String(toKhr(left, rate)) : left.toFixed(2)) : '')
     setReceived('')
     setReference('')
   }
@@ -281,7 +301,11 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
     setSaving(true)
     setError(null)
     try {
-      const res = await api.post('/sales', { ...order, complete, payments: lines.map(({ name: _label, ...p }) => p) })
+      const payments = lines.map((l) => ({
+        payment_method_id: l.payment_method_id, currency: l.currency, amount: l.amount,
+        amount_received: l.amount_received, reference: l.reference,
+      }))
+      const res = await api.post('/sales', { ...order, complete, payments })
       onSaved(res.data)
     } catch (err) {
       setError(err)
@@ -291,7 +315,9 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
     }
   }
 
-  const quickCash = [...new Set([Math.ceil(amountNum), 5, 10, 20, 50].filter((v) => v >= amountNum))].slice(0, 4)
+  const quickCash = isKhr
+    ? [...new Set([amountNum, 10000, 20000, 50000, 100000].filter((v) => v >= amountNum))].slice(0, 5)
+    : [...new Set([Math.ceil(amountNum), 5, 10, 20, 50].filter((v) => v >= amountNum))].slice(0, 4)
 
   return (
     <Modal title="Payment" onClose={onClose} wide
@@ -310,13 +336,16 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
         <div>
           <div className="muted">Total to pay</div>
           <div className="big-number">{money(total)}</div>
+          <div className="khr-line">{riel(toKhr(total, rate))} <span className="muted">· rate {rate.toLocaleString('en-US')} ៛ = $1</span></div>
           <div className="row mt"><span className="muted">Paid</span><strong>{money(paid)}</strong><span className="spacer" />
-            <span className="muted">Remaining</span><strong className={remaining > 0 ? 'text-red' : 'text-green'}>{money(remaining)}</strong></div>
+            <span className="muted">Remaining</span>
+            <strong className={remaining > 0 ? 'text-red' : 'text-green'}>{money(remaining)}{remaining > 0 && ` · ${riel(remainingKhr)}`}</strong></div>
           <div className="mt">
-            {lines.length === 0 ? <p className="muted">No payments added yet. You can split the bill across several methods.</p> : lines.map((l, i) => (
+            {lines.length === 0 ? <p className="muted">No payments added yet. Split the bill across dollars, riel, QR and card as needed.</p> : lines.map((l, i) => (
               <div key={i} className="pay-line">
-                <span>{l.name}{l.reference ? ` · ${l.reference}` : ''}{l.amount_received > l.amount ? ` · change ${money(l.amount_received - l.amount)}` : ''}</span>
-                <span className="row"><strong>{money(l.amount)}</strong>
+                <span>{l.name} ({l.currency === 'KHR' ? '៛' : '$'}){l.reference ? ` · ${l.reference}` : ''}
+                  {l.amount_received > l.amount ? ` · change ${l.currency === 'KHR' ? riel(l.amount_received - l.amount) : money(l.amount_received - l.amount)}` : ''}</span>
+                <span className="row"><strong>{l.currency === 'KHR' ? riel(l.amount) : money(l.amount)}</strong>
                   <button className="icon-btn" aria-label="Remove payment" onClick={() => setLines(lines.filter((_, j) => j !== i))}>✕</button></span>
               </div>
             ))}
@@ -331,15 +360,20 @@ function PaymentModal({ total, methods, order, onClose, onSaved }) {
               </button>
             ))}
           </div>
-          <Field label="Amount for this payment">
-            <input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={remaining <= 0} />
+          <div className="segmented">
+            <button className={!isKhr ? 'active' : ''} onClick={() => switchCurrency('USD')}>$ Dollar</button>
+            <button className={isKhr ? 'active' : ''} onClick={() => switchCurrency('KHR')}>៛ Riel</button>
+          </div>
+          <Field label={`Amount for this payment (${isKhr ? 'riel' : 'dollars'})`}>
+            <input type="number" min="0" step={isKhr ? '100' : '0.01'} value={amount} onChange={(e) => setAmount(e.target.value)} disabled={remaining <= 0} />
           </Field>
           {isCash ? (
             <>
-              <Field label="Cash received from customer" hint={change > 0 ? `Change to give: ${money(change)}` : 'Leave empty if exact'}>
-                <input type="number" min="0" step="0.01" value={received} onChange={(e) => setReceived(e.target.value)} disabled={remaining <= 0} />
+              <Field label={`Cash received (${isKhr ? 'riel' : 'dollars'})`}
+                hint={change > 0 ? `Change to give: ${fmt(change)}${!isKhr ? ` (or ${changeMixed(change, rate)})` : ''}` : 'Leave empty if exact'}>
+                <input type="number" min="0" step={isKhr ? '100' : '0.01'} value={received} onChange={(e) => setReceived(e.target.value)} disabled={remaining <= 0} />
               </Field>
-              <div className="quick-cash">{quickCash.map((v) => <button key={v} className="btn btn-light btn-sm" onClick={() => setReceived(String(v))}>{money(v)}</button>)}</div>
+              <div className="quick-cash">{quickCash.map((v) => <button key={v} className="btn btn-light btn-sm" onClick={() => setReceived(String(v))}>{fmt(v)}</button>)}</div>
             </>
           ) : (
             <Field label="Transaction reference" hint="Optional. No real bank gateway is connected; confirm the payment on your QR / card terminal.">

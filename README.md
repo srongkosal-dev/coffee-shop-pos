@@ -131,6 +131,7 @@ Frontend checks: `npm run lint` and `npm run build`.
 - **Dine-in** orders need a free table; **takeaway** orders never have one (also enforced by a database CHECK constraint).
 - Each sale line stores the **price at the time of sale**.
 - A sale is **paid** only when successful payments equal the total. Payments can never exceed the total. Cash records the amount received and change.
+- **Riel and dollars**: prices and reports are in USD; every sale also shows its total in riel (rate set in Settings, default 4,100 ៛ = $1, rounded to the nearest 100 ៛) and keeps the rate of that day. Payments can be in USD or KHR (cash or QR), split across both; paying the whole riel balance settles the bill; change can be given in riel. Daily reports show the cash in the drawer per currency.
 - **Drink options** are asked in a popup when a drink is tapped. Each option can add to the price and change stock use: sugar and ice levels scale those ingredients, size scales the measured ingredients (not cups), add-ons add extra ingredients. The chosen options are copied onto the sale line, printed on the receipt and shown in sales history. Manage them under Product Options.
 - **Stock is deducted when a sale is completed**, inside one database transaction. If any ingredient is short, nothing is saved.
 - The ingredient cost at that moment is saved per sale (`sale_ingredient_usages`), so **COGS never changes later**.

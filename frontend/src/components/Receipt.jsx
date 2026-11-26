@@ -1,5 +1,5 @@
 import { useAuth } from '../context/AuthContext'
-import { dateTime, label, money } from '../utils/format'
+import { dateTime, label, money, riel } from '../utils/format'
 import { Modal } from './ui'
 
 /**
@@ -44,16 +44,29 @@ export default function ReceiptModal({ sale, onClose }) {
         <div className="receipt-row"><span>Subtotal</span><span>{money(sale.subtotal)}</span></div>
         {sale.discount_amount > 0 && <div className="receipt-row"><span>Discount</span><span>-{money(sale.discount_amount)}</span></div>}
         <div className="receipt-row receipt-total"><span>TOTAL</span><span>{money(sale.total_amount)}</span></div>
+        <div className="receipt-row receipt-total"><span>TOTAL (KHR)</span><span>{riel(sale.total_khr)}</span></div>
+        <div className="receipt-sub">Rate: {Number(sale.exchange_rate).toLocaleString('en-US')} ៛ = $1</div>
         <div className="receipt-line" />
         {payments.map((p) => (
           <div key={p.id}>
-            <div className="receipt-row"><span>{p.method?.name}{p.reference ? ` (${p.reference})` : ''}</span><span>{money(p.amount)}</span></div>
-            {p.amount_received != null && p.amount_received > p.amount && (
-              <div className="receipt-row receipt-sub"><span>Cash received {money(p.amount_received)}</span><span>Change {money(p.change_amount)}</span></div>
+            {p.currency === 'KHR' ? (
+              <>
+                <div className="receipt-row"><span>{p.method?.name} (៛){p.reference ? ` (${p.reference})` : ''}</span><span>{riel(p.amount_khr)}</span></div>
+                {p.received_khr > p.amount_khr && (
+                  <div className="receipt-row receipt-sub"><span>Received {riel(p.received_khr)}</span><span>Change {riel(p.change_khr)}</span></div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="receipt-row"><span>{p.method?.name}{p.reference ? ` (${p.reference})` : ''}</span><span>{money(p.amount)}</span></div>
+                {p.amount_received != null && p.amount_received > p.amount && (
+                  <div className="receipt-row receipt-sub"><span>Received {money(p.amount_received)}</span><span>Change {money(p.change_amount)}</span></div>
+                )}
+              </>
             )}
           </div>
         ))}
-        {sale.balance_due > 0 && <div className="receipt-row"><span>Balance due</span><span>{money(sale.balance_due)}</span></div>}
+        {sale.balance_due > 0 && <div className="receipt-row"><span>Balance due</span><span>{money(sale.balance_due)} / {riel(sale.balance_due_khr)}</span></div>}
         {sale.status === 'cancelled' && <div className="receipt-center"><strong>*** CANCELLED ***</strong></div>}
         <div className="receipt-line" />
         <div className="receipt-center">{settings.receipt_footer || 'Thank you!'}</div>

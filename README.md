@@ -19,6 +19,10 @@ coffee-shop-pos/
 
 Login with roles (admin, manager, cashier) · employees and user accounts · products with photos, categories, dining tables · POS with dine-in/takeaway, drink options (sugar level 0-125%, ice level, size, add-ons such as an extra shot), discounts, split payments (cash, QR, card), change and receipt printing · order queue (pending → preparing → ready → completed, or cancelled) · ingredients, recipes and automatic stock deduction · stock adjustments and movement history · suppliers and purchases with weighted average cost · expenses · daily, monthly and yearly profit and loss reports · dashboard · audit log.
 
+## Quick start (Windows, after installation)
+
+Double-click **start-pos.bat** (or the *Coffee Shop POS* desktop shortcut). It starts the API and the website in two minimized windows and opens http://localhost:4173. Double-click **stop-pos.bat** to stop.
+
 ## 1. Requirements
 
 | Tool | Version used |

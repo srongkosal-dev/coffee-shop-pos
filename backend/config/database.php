@@ -110,8 +110,11 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // 'encrypt' => env('DB_ENCRYPT', 'yes'),
-            // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+            // ODBC Driver 18 encrypts by default; a local SQL Server Express uses a
+            // self-signed certificate, so the installer sets DB_ENCRYPT=yes and
+            // DB_TRUST_SERVER_CERTIFICATE=true. Left empty = the driver's default.
+            'encrypt' => env('DB_ENCRYPT'),
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE'),
         ],
 
     ],

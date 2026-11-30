@@ -849,10 +849,12 @@ input[type="checkbox"] {
   display: grid;
   place-items: center;
   font-size: 2.4rem;
+  overflow: hidden;
 }
 .product-img img {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 104px;
   object-fit: cover;
 }
 .product-info {

@@ -785,7 +785,7 @@ input[type="checkbox"] {
 /* ---------- POS ---------- */
 .pos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 460px;
   gap: 18px;
   align-items: start;
 }
@@ -962,6 +962,87 @@ input[type="checkbox"] {
   margin-top: 6px;
   padding-top: 8px;
 }
+/* ---------- Current order panel: bigger, soft pink, easy-to-read text ---------- */
+.cart {
+  background: #fdeef0;
+  border-color: #f2c9cf;
+  font-size: 1.08rem;
+}
+.cart .card-head {
+  background: #f9dde2;
+  border-bottom-color: #f2c9cf;
+  padding: 18px 20px;
+}
+.cart .card-head h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.cart .card-pad {
+  padding: 16px 20px;
+  border-bottom-color: #f2c9cf !important;
+}
+.cart .segmented button {
+  padding: 13px;
+  font-size: 1.08rem;
+}
+.cart-items {
+  min-height: 220px;
+}
+.cart .cart-item {
+  padding: 14px 20px;
+  border-bottom-color: #f2c9cf;
+}
+.cart .cart-item-name {
+  font-size: 1.1rem;
+}
+.cart .cart-options,
+.cart .cart-item .muted {
+  font-size: 0.92rem !important;
+}
+.cart .qty-box {
+  background: #fff;
+}
+.cart .qty-box button {
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+}
+.cart .qty-box span {
+  min-width: 32px;
+  font-size: 1.08rem;
+}
+.cart .cart-totals {
+  background: #fbe3e7;
+  border-top-color: #f2c9cf;
+  padding: 16px 20px;
+}
+.cart input,
+.cart select {
+  font-size: 1.02rem;
+  min-height: 46px;
+  background: #fff;
+}
+.cart .total-row {
+  padding: 5px 0;
+  font-size: 1.12rem;
+}
+.cart .grand-total {
+  font-size: 1.75rem;
+  font-weight: 800;
+  border-top-color: #e8a9b3;
+}
+.cart .khr-line {
+  font-size: 1.2rem;
+}
+.cart .btn-lg {
+  font-size: 1.2rem;
+  padding: 16px;
+}
+.cart .empty,
+.cart .empty-state {
+  font-size: 1.1rem;
+}
+
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;

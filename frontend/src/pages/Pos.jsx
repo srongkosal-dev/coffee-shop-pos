@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import ReceiptModal from '../components/Receipt'
 import { EmptyState, ErrorBox, Field, Modal, Spinner } from '../components/ui'
 import { useToast } from '../context/ToastContext'
@@ -8,6 +8,34 @@ import { t } from '../i18n'
 import { changeMixed, getRate, money, optionsText, riel, toKhr } from '../utils/format'
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100
+
+/* Line icons for the POS header, search and category chips. */
+const POS_ICONS = {
+  register: <><rect x="3" y="13" width="18" height="7" rx="1.5" /><path d="M5 13l1-5h12l1 5M9 4h6v4H9z" /><path d="M8 16.5h.01M12 16.5h.01M16 16.5h.01M9 10.5h6" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></>,
+  grid: <><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></>,
+  hot: <><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" /><path d="M8 3c-1 1.2 1 2 0 3.5M12 3c-1 1.2 1 2 0 3.5" /></>,
+  iced: <><path d="M6 7h12l-1.5 13h-9z" /><path d="M5 7h14M13 7l2-4" /><path d="M9.5 11h2v2h-2zM12.5 13h2v2h-2z" /></>,
+  leaf: <><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15" /><path d="M5 19c3-4 6-6.5 10-9" /></>,
+  smoothie: <><path d="M7 8h10l-1.2 12H8.2z" /><path d="M6 8h12M12 8l1-5h3" /><path d="M8 12h8" /></>,
+  cake: <><path d="M4 20h16v-7H4z" /><path d="M4 16c2 1 4 1 5.3 0s2.7-1 5.3 0 4 1 5.4 0" /><path d="M8 13V9M12 13V9M16 13V9M8 6v.5M12 6v.5M16 6v.5" /></>,
+  tag: <><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+}
+const PosIcon = ({ name, size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{POS_ICONS[name] || POS_ICONS.tag}</svg>
+)
+/** Pick an icon from the category's name (works for new categories too). */
+const categoryIcon = (name = '') => {
+  const n = name.toLowerCase()
+  if (n.includes('iced') || n.includes('cold')) return 'iced'
+  if (n.includes('coffee')) return 'hot'
+  if (n.includes('tea') || n.includes('matcha')) return 'leaf'
+  if (n.includes('smoothie') || n.includes('juice') || n.includes('shake')) return 'smoothie'
+  if (n.includes('bakery') || n.includes('cake') || n.includes('pastry') || n.includes('food')) return 'cake'
+  return 'tag'
+}
 
 /**
  * Cashier screen: pick products → cart → order type/table → discount → pay.
@@ -37,6 +65,22 @@ export default function Pos() {
     (!categoryId || String(p.category_id) === String(categoryId)) &&
     (!search || p.name.toLowerCase().includes(search.toLowerCase()))
   ), [products.data, categoryId, search])
+
+  // How many of each product are already in the order (badge on the card).
+  const inCart = useMemo(() => cart.reduce((m, l) => ({ ...m, [l.product.id]: (m[l.product.id] || 0) + l.quantity }), {}), [cart])
+
+  // Ctrl + K (or Cmd + K) jumps to the search box.
+  const searchRef = useRef(null)
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const subtotal = round2(cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))
   const discountValue = Number(discount.value || 0)
@@ -77,24 +121,46 @@ export default function Pos() {
   return (
     <div className="pos">
       <section>
-        <div className="pos-toolbar">
-          <input type="search" placeholder={t('Search products…')} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t('Search products…')} />
+        <div className="pos-head">
+          <span className="pos-head-icon"><PosIcon name="register" size={30} /></span>
+          <div>
+            <h1>{t('Point of Sale (POS)')}</h1>
+            <p className="muted">{t('Take orders, serve customers, and process payments.')}</p>
+          </div>
         </div>
-        <div className="chips">
-          <button className={`chip ${!categoryId ? 'active' : ''}`} onClick={() => setCategoryId('')}>{t('All')}</button>
-          {(categories.data || []).map((c) => (
-            <button key={c.id} className={`chip ${String(categoryId) === String(c.id) ? 'active' : ''}`} onClick={() => setCategoryId(c.id)}>{t(c.name)}</button>
-          ))}
+
+        <div className="pos-filters">
+          <label className="pos-search">
+            <PosIcon name="search" />
+            <input ref={searchRef} type="search" placeholder={t('Search products…')} value={search}
+              onChange={(e) => setSearch(e.target.value)} aria-label={t('Search products…')} />
+            <kbd>Ctrl + K</kbd>
+          </label>
+          <div className="pos-chips">
+            <button className={`pos-chip ${!categoryId ? 'active' : ''}`} onClick={() => setCategoryId('')}>
+              <PosIcon name="grid" />{t('All')}
+            </button>
+            {(categories.data || []).map((c) => (
+              <button key={c.id} className={`pos-chip ${String(categoryId) === String(c.id) ? 'active' : ''}`} onClick={() => setCategoryId(c.id)}>
+                <PosIcon name={categoryIcon(c.name)} />{t(c.name)}
+              </button>
+            ))}
+          </div>
         </div>
+
         <ErrorBox error={products.error} />
         {visible.length === 0 ? <EmptyState text="No products match." /> : (
           <div className="product-grid">
             {visible.map((p) => (
-              <button key={p.id} className="product-card" onClick={() => tapProduct(p)} aria-label={t('Add {name}', { name: p.name })}>
-                <div className="product-img">{p.image_url ? <img src={p.image_url} alt="" /> : '☕'}</div>
+              <button key={p.id} className={`product-card ${inCart[p.id] ? 'in-cart' : ''}`} onClick={() => tapProduct(p)} aria-label={t('Add {name}', { name: p.name })}>
+                <div className="product-img">
+                  {p.image_url ? <img src={p.image_url} alt="" /> : '☕'}
+                  {inCart[p.id] > 0 && <span className="product-qty">×{inCart[p.id]}</span>}
+                </div>
                 <div className="product-info">
                   <div className="product-name">{p.name}</div>
                   <div className="product-price">{money(p.price)}</div>
+                  <span className="product-add"><PosIcon name="plus" size={16} />{t('Add')}</span>
                 </div>
               </button>
             ))}

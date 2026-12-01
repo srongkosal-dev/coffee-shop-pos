@@ -158,6 +158,8 @@ const km = {
   Today: 'ថ្ងៃនេះ',
   'Top-selling products': 'ផលិតផលលក់ដាច់ជាងគេ',
   'Common tasks, just one click': 'ការងារញឹកញាប់ ចុចតែម្តង',
+  'Point of Sale (POS)': 'ប្រព័ន្ធលក់ (POS)',
+  'Take orders, serve customers, and process payments.': 'ទទួលការកុម្ម៉ង់ បម្រើអតិថិជន និងគិតប្រាក់។',
   'Start a new sales session': 'ចាប់ផ្តើមការលក់ថ្មី',
   'View and manage orders': 'មើល និងគ្រប់គ្រងការកុម្ម៉ង់',
   'Add stock from suppliers': 'បន្ថែមស្តុកពីអ្នកផ្គត់ផ្គង់',

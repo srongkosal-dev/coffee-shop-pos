@@ -3,12 +3,28 @@ import { useEffect } from 'react'
 import { t } from '../i18n'
 import { label } from '../utils/format'
 
-export function PageHeader({ title, subtitle, children }) {
+/** Coffee cup with steam (line style), used as the shop logo. */
+export function CupLogo({ size = 52, className = '' }) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="currentColor"
+      strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17 4c-2.5 3 2.5 5 0 9M24 3c-2.5 3.5 2.5 5.5 0 10M31 4c-2.5 3 2.5 5 0 9" />
+      <path d="M7 19h30v6c0 8.3-6.7 15-15 15S7 33.3 7 25z" />
+      <path d="M37 22h2.5a5 5 0 0 1 0 10H36" />
+      <path d="M5 44h34" />
+    </svg>
+  )
+}
+
+export function PageHeader({ title, subtitle, icon, children }) {
   return (
     <div className="page-header">
-      <div>
-        <h1>{t(title)}</h1>
-        {subtitle && <p className="muted">{t(subtitle)}</p>}
+      <div className="page-title">
+        {icon && <span className="page-logo">{icon}</span>}
+        <div>
+          <h1>{t(title)}</h1>
+          {subtitle && <p className="muted">{t(subtitle)}</p>}
+        </div>
       </div>
       <div className="page-actions">{children}</div>
     </div>

@@ -9,6 +9,7 @@ use App\Models\Ingredient;
 use App\Models\StockMovement;
 use App\Services\AuditLogger;
 use App\Services\InventoryService;
+use App\Services\ProductImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,7 +17,9 @@ use Illuminate\Support\Facades\DB;
 
 class IngredientController extends Controller
 {
-    public function __construct(private InventoryService $inventory)
+    private const IMAGE_FOLDER = 'uploads/ingredients';
+
+    public function __construct(private InventoryService $inventory, private ProductImageService $images)
     {
     }
 
@@ -37,7 +40,11 @@ class IngredientController extends Controller
     public function store(IngredientRequest $request): JsonResponse
     {
         $ingredient = DB::transaction(function () use ($request) {
-            $ingredient = Ingredient::create($request->safe()->only('name', 'unit', 'minimum_stock', 'is_active'));
+            $data = $request->safe()->only('name', 'unit', 'minimum_stock', 'is_active');
+            if ($request->hasFile('image')) {
+                $data['image_path'] = $this->images->store($request->file('image'), self::IMAGE_FOLDER);
+            }
+            $ingredient = Ingredient::create($data);
 
             $stock = (float) $request->input('opening_stock', 0);
             if ($stock > 0) {
@@ -59,7 +66,15 @@ class IngredientController extends Controller
 
     public function update(IngredientRequest $request, Ingredient $ingredient): IngredientResource
     {
-        $ingredient->update($request->validated());
+        $data = $request->safe()->except(['image', 'remove_image']);
+        if ($request->hasFile('image')) {
+            $this->images->delete($ingredient->image_path);
+            $data['image_path'] = $this->images->store($request->file('image'), self::IMAGE_FOLDER);
+        } elseif ($request->boolean('remove_image')) {
+            $this->images->delete($ingredient->image_path);
+            $data['image_path'] = null;
+        }
+        $ingredient->update($data);
         AuditLogger::changes('updated', $ingredient);
 
         return new IngredientResource($ingredient);

@@ -120,29 +120,43 @@ a {
   display: flex;
   min-height: 100vh;
 }
+/* Dark coffee sidebar with a latte photo fading in at the bottom
+   (photo: frontend/public/images/sidebar-bg.jpg, free from Pexels). */
 .sidebar {
   width: var(--sidebar);
-  background: var(--espresso);
+  background:
+    radial-gradient(ellipse 160% 30% at 110% 70%, rgba(176, 116, 63, 0.16), transparent 60%),
+    radial-gradient(ellipse 120% 25% at -10% 40%, rgba(176, 116, 63, 0.1), transparent 60%),
+    linear-gradient(180deg, #2f1a0e 0%, #24130a 60%, #160a04 100%);
   color: var(--beige-soft);
   position: fixed;
   inset: 0 auto 0 0;
   overflow-y: auto;
   z-index: 30;
-  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+}
+/* latte photo at the end of the menu, fading into the sidebar */
+.sidebar-art {
+  margin-top: auto;
+  flex: none;
+  height: 240px;
+  background:
+    linear-gradient(180deg, #1f1008 0%, rgba(31, 16, 8, 0) 45%),
+    url("/images/sidebar-bg.jpg") center 70% / cover no-repeat;
+  pointer-events: none;
 }
 .brand {
   display: flex;
   gap: 12px;
   align-items: center;
   padding: 20px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .brand-mark {
-  font-size: 1.6rem;
-  background: var(--espresso-2);
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  color: #fff;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
 }
@@ -169,26 +183,35 @@ a {
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 20px;
-  color: var(--beige-soft);
+  gap: 12px;
+  margin: 2px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #f1e4d3;
   text-decoration: none;
-  border-left: 3px solid transparent;
-  font-size: 0.93rem;
+  font-size: 0.94rem;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
 }
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.07);
   color: var(--white);
 }
 .nav-link.active {
-  background: rgba(217, 195, 165, 0.14);
-  border-left-color: var(--beige);
+  background: linear-gradient(135deg, #a0643a, #7a4526);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: var(--white);
-  font-weight: 600;
+  font-weight: 700;
 }
 .nav-icon {
   width: 20px;
-  text-align: center;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.tb-page-icon svg {
+  display: block;
 }
 .main {
   flex: 1;
@@ -428,6 +451,34 @@ a.btn:hover {
   gap: 16px;
   margin-bottom: 18px;
   flex-wrap: wrap;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.page-logo {
+  color: #5b2c12;
+  display: grid;
+  place-items: center;
+}
+.low-stock-list li {
+  align-items: center;
+}
+.low-stock-list li > span:last-child {
+  white-space: nowrap;
+}
+.low-stock-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.low-stock-list .thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  flex: none;
 }
 .page-actions {
   display: flex;

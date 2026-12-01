@@ -81,6 +81,7 @@ Route::prefix('v1')->group(function () {
 
             Route::apiResource('modifier-groups', ModifierGroupController::class);
             Route::apiResource('ingredients', IngredientController::class);
+            Route::post('ingredients/{ingredient}', [IngredientController::class, 'update']); // POST so images can be uploaded
             Route::get('products/{product}/recipe', [RecipeController::class, 'show']);
             Route::put('products/{product}/recipe', [RecipeController::class, 'update']);
             Route::get('stock-movements', [StockController::class, 'movements']);

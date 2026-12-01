@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Badge, EmptyState, ErrorBox, PageHeader, Spinner, StatCard } from '../components/ui'
+import { Badge, CupLogo, EmptyState, ErrorBox, PageHeader, Spinner, StatCard } from '../components/ui'
 import { useApi } from '../hooks/useApi'
 import { t } from '../i18n'
 import { dateTime, label, money, qty } from '../utils/format'
@@ -71,7 +71,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle="Today at a glance">
+      <PageHeader title="Dashboard" subtitle="Today at a glance" icon={<CupLogo />}>
         <button className="btn btn-light" onClick={reload}>↻ {t('Refresh')}</button>
         <Link className="btn btn-primary" to="/pos">☕ {t('New order')}</Link>
       </PageHeader>
@@ -107,10 +107,13 @@ export default function Dashboard() {
           </div>
           <div className="card-pad">
             {data.low_stock.length === 0 ? <EmptyState text="All ingredients are above their minimum. 👍" /> : (
-              <ul className="list-plain">
+              <ul className="list-plain low-stock-list">
                 {data.low_stock.map((i) => (
                   <li key={i.id}>
-                    <span>{i.name}</span>
+                    <span className="low-stock-name">
+                      {i.image_url ? <img className="thumb" src={i.image_url} alt="" /> : <span className="thumb">🫘</span>}
+                      <span className="cell-strong">{i.name}</span>
+                    </span>
                     <span><Badge value="unpaid" text={t('{amount} left', { amount: qty(i.current_stock, i.unit) })} /> <span className="muted">{t('min')} {qty(i.minimum_stock, i.unit)}</span></span>
                   </li>
                 ))}

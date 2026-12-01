@@ -14,7 +14,18 @@ export default function Ingredients() {
       singular="Ingredient"
       subtitle="Stock items used by recipes. Stock changes through purchases, sales and adjustments (see Inventory)."
       endpoint="/ingredients"
+      multipart
       columns={[
+        {
+          key: "image",
+          label: "",
+          render: (i) =>
+            i.image_url ? (
+              <img className="thumb" src={i.image_url} alt="" />
+            ) : (
+              <span className="thumb">🫘</span>
+            ),
+        },
         {
           key: "name",
           label: "Name",
@@ -71,12 +82,16 @@ export default function Ingredients() {
         opening_stock: "",
         opening_cost: "",
         is_active: true,
+        image: null,
       }}
       toForm={(i) => ({
         name: i.name,
         unit: i.unit,
         minimum_stock: i.minimum_stock,
         is_active: i.is_active,
+        image: null,
+        remove_image: false,
+        image_url: i.image_url,
       })}
       toPayload={(f, isEdit) => {
         const body = {
@@ -84,6 +99,8 @@ export default function Ingredients() {
           unit: f.unit,
           minimum_stock: f.minimum_stock || 0,
           is_active: f.is_active,
+          ...(f.image ? { image: f.image } : {}),
+          ...(f.remove_image ? { remove_image: true } : {}),
         }
         if (!isEdit)
           Object.assign(body, {
@@ -111,6 +128,34 @@ export default function Ingredients() {
           required: true,
         },
         { name: "is_active", label: "Active", type: "checkbox" },
+        {
+          name: "image",
+          label: "Photo",
+          type: "file",
+          accept: "image/png,image/jpeg,image/webp",
+          hint: "JPG, PNG or WEBP up to 2 MB",
+          full: true,
+        },
+        {
+          name: "remove_image",
+          label: "Remove current photo",
+          type: "checkbox",
+          editOnly: true,
+        },
+        {
+          name: "image",
+          label: "Photo",
+          type: "file",
+          accept: "image/png,image/jpeg,image/webp",
+          hint: "JPG, PNG or WEBP up to 2 MB",
+          full: true,
+        },
+        {
+          name: "remove_image",
+          label: "Remove current photo",
+          type: "checkbox",
+          editOnly: true,
+        },
         {
           name: "opening_stock",
           label: "Opening stock",

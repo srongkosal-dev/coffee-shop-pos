@@ -13,6 +13,7 @@ class IngredientResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'unit' => $this->unit,
+            'image_url' => $this->image_url,
             'current_stock' => (float) $this->current_stock,
             'minimum_stock' => (float) $this->minimum_stock,
             'average_cost' => (float) $this->average_cost,

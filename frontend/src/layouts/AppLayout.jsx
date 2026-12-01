@@ -31,11 +31,16 @@ const NAV = [
   { to: '/settings', label: 'Settings', icon: '⚙', roles: ['admin'] },
 ]
 
+/** "Sok Dara" → "SD" for the round avatar in the top bar. */
+const initials = (name = '') =>
+  name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'
+
 export default function AppLayout() {
   const { user, settings, logout, hasRole } = useAuth()
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const items = NAV.filter((item) => !item.roles || hasRole(...item.roles))
+  const page = NAV.find((n) => n.to && n.to === location.pathname)
 
   return (
     <div className={`layout ${open ? 'nav-open' : ''}`}>
@@ -61,16 +66,33 @@ export default function AppLayout() {
 
       <div className="main">
         <header className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setOpen(!open)} aria-label={t('Open menu')}>☰</button>
-          <div className="topbar-title">{t(NAV.find((n) => n.to === location.pathname)?.label || '')}</div>
-          <div className="user-box">
-            <LanguageSwitch />
+          <button className="tb-btn menu-btn" onClick={() => setOpen(!open)} aria-label={t('Open menu')}>☰</button>
+          {page && (
+            <div className="topbar-title">
+              <span className="tb-page-icon" aria-hidden="true">{page.icon}</span>
+              <span>{t(page.label)}</span>
+            </div>
+          )}
+          <span className="tb-spacer" />
+          <div className="tb-date" title={t('Today')}>
+            <span aria-hidden="true">📅</span>
+            {new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+          </div>
+          <div className="tb-lang"><LanguageSwitch /></div>
+          <div className="tb-user">
+            <span className="tb-avatar" aria-hidden="true">{initials(user.name)}</span>
             <div className="user-info">
               <div className="user-name">{user.name}</div>
               <div className="user-role">{t(user.role?.display_name)}</div>
             </div>
-            <button className="btn btn-light btn-sm" onClick={logout}>{t('Log out')}</button>
           </div>
+          <button className="tb-btn tb-logout" onClick={logout} title={t('Log out')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 17l5-5-5-5M20 12H9" /><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5" />
+            </svg>
+            <span className="tb-logout-text">{t('Log out')}</span>
+          </button>
         </header>
         <main className="content">
           <Outlet />

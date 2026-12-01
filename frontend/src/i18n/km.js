@@ -155,6 +155,7 @@ const km = {
   'Log In to Your Account': 'ចូលគណនីរបស់អ្នក',
   'Access the Coffee Shop Management System': 'ចូលប្រើប្រព័ន្ធគ្រប់គ្រងហាងកាហ្វេ',
   'Log In': 'ចូល',
+  Today: 'ថ្ងៃនេះ',
   'Page not found': 'រកមិនឃើញទំព័រ',
   'The page you are looking for does not exist.': 'ទំព័រដែលអ្នកកំពុងស្វែងរកមិនមានទេ។',
   'Go to the POS': 'ទៅកាន់ផ្ទាំងលក់',

@@ -22,6 +22,8 @@ class IngredientRequest extends FormRequest
             'unit' => ['required', Rule::in(Ingredient::UNITS)],
             'minimum_stock' => ['required', 'numeric', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],   // 2 MB
+            'remove_image' => ['sometimes', 'boolean'],
             // Opening stock and cost can only be set when creating. Afterwards
             // stock changes only through purchases, sales and adjustments.
             'opening_stock' => [$creating ? 'nullable' : 'prohibited', 'numeric', 'min:0'],

@@ -17,7 +17,13 @@ class Ingredient extends Model
     /** Default values for new records (same as the database defaults). */
     protected $attributes = ['current_stock' => 0, 'minimum_stock' => 0, 'average_cost' => 0, 'is_active' => true];
 
-    protected $fillable = ['name', 'unit', 'current_stock', 'minimum_stock', 'average_cost', 'is_active'];
+    protected $fillable = ['name', 'unit', 'image_path', 'current_stock', 'minimum_stock', 'average_cost', 'is_active'];
+
+    /** Public URL of the photo, or null. */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path ? '/'.ltrim($this->image_path, '/') : null;
+    }
 
     protected function casts(): array
     {

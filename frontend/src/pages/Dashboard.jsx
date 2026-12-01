@@ -7,6 +7,28 @@ import { dateTime, label, money, qty } from '../utils/format'
 
 const DAY_KEYS = { Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', Thu: 'Thu', Fri: 'Fri', Sat: 'Sat', Sun: 'Sun' }
 
+// Quick actions: same routes as before, now with an icon, a short description and an arrow.
+const QUICK_ACTIONS = [
+  { to: '/pos', icon: 'register', color: 'brown', title: 'Open POS', desc: 'Start a new sales session', primary: true },
+  { to: '/sales', icon: 'clipboard', color: 'purple', title: 'Order queue & history', desc: 'View and manage orders' },
+  { to: '/purchases', icon: 'cart', color: 'orange', title: 'New purchase', desc: 'Add stock from suppliers' },
+  { to: '/expenses', icon: 'wallet', color: 'green', title: 'Record expense', desc: 'Log daily business expenses' },
+  { to: '/reports', icon: 'chart', color: 'blue', title: 'Reports', desc: 'View sales, inventory, and profit reports' },
+]
+const QA_ICONS = {
+  register: <><rect x="3" y="13" width="18" height="7" rx="1.5" /><path d="M5 13l1-5h12l1 5M9 4h6v4H9z" /><path d="M8 16.5h.01M12 16.5h.01M16 16.5h.01M9 10.5h6" /></>,
+  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 10h.01M12 10h4M9 14h.01M12 14h4M9 18h.01M12 18h4" /></>,
+  bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor" />,
+  cart: <><path d="M3 4h2l2.5 11h11L21 7H6" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></>,
+  wallet: <><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M3 10h18M16 15h2" /><path d="M6 6l9-3 1 3" /></>,
+  chart: <><path d="M5 20V12M10 20V6M15 20v-9M20 20V4" /></>,
+  arrow: <path d="M9 6l6 6-6 6" />,
+}
+const QaIcon = ({ name }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{QA_ICONS[name]}</svg>
+)
+
 // Donut colours: teal shades from dark (best seller) to light, grey for "Others".
 const DONUT_COLORS = ['#2f7a6d', '#3f9484', '#5fae9c', '#8cc9b6', '#b9e0d2']
 const OTHERS_COLOR = '#d6cfc6'
@@ -148,14 +170,27 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className="card">
-          <div className="card-head"><h3>{t('Quick actions')}</h3></div>
-          <div className="card-pad" style={{ display: 'grid', gap: 8 }}>
-            <Link className="btn btn-primary" to="/pos">☕ {t('Open POS')}</Link>
-            <Link className="btn btn-light" to="/sales">🧾 {t('Order queue & history')}</Link>
-            <Link className="btn btn-light" to="/purchases">🛒 {t('New purchase')}</Link>
-            <Link className="btn btn-light" to="/expenses">💸 {t('Record expense')}</Link>
-            <Link className="btn btn-light" to="/reports">📈 {t('Reports')}</Link>
+        <div className="card qa-card">
+          <div className="qa-head">
+            <span className="qa-head-icon"><QaIcon name="bolt" /></span>
+            <div>
+              <h3>{t('Quick actions')}</h3>
+              <p className="qa-head-sub">{t('Common tasks, just one click')}</p>
+            </div>
+            <span className="qa-head-art" aria-hidden="true"><CupLogo size={58} /></span>
+          </div>
+          <div className="card-pad qa-list">
+            {QUICK_ACTIONS.map((a) => (
+              <Link key={a.to} to={a.to} className={`qa-item qa-${a.color} ${a.primary ? 'qa-primary' : ''}`}>
+                <span className="qa-icon"><QaIcon name={a.icon} /></span>
+                <span className="qa-divider" aria-hidden="true" />
+                <span className="qa-text">
+                  <span className="qa-title">{t(a.title)}</span>
+                  <span className="qa-desc">{t(a.desc)}</span>
+                </span>
+                <span className="qa-arrow"><QaIcon name="arrow" /></span>
+              </Link>
+            ))}
           </div>
           {data.best_sellers_this_month.length > 0 && (
             <div className="card-pad" style={{ borderTop: '1px solid var(--border)' }}>

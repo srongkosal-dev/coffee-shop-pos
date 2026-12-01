@@ -1,11 +1,64 @@
 import { Link } from 'react-router-dom'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge, EmptyState, ErrorBox, PageHeader, Spinner, StatCard } from '../components/ui'
 import { useApi } from '../hooks/useApi'
 import { t } from '../i18n'
 import { dateTime, label, money, qty } from '../utils/format'
 
 const DAY_KEYS = { Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', Thu: 'Thu', Fri: 'Fri', Sat: 'Sat', Sun: 'Sun' }
+
+// Donut colours: teal shades from dark (best seller) to light, grey for "Others".
+const DONUT_COLORS = ['#2f7a6d', '#3f9484', '#5fae9c', '#8cc9b6', '#b9e0d2']
+const OTHERS_COLOR = '#d6cfc6'
+
+/** Donut chart of the best-selling products (last 30 days) with a legend. */
+function TopProducts({ data }) {
+  const slices = [
+    ...data.items.map((p, i) => ({ name: p.product_name, quantity: p.quantity, revenue: p.revenue, color: DONUT_COLORS[i] })),
+    ...(data.others_quantity > 0
+      ? [{ name: t('Others'), quantity: data.others_quantity, revenue: data.others_revenue, color: OTHERS_COLOR }]
+      : []),
+  ]
+  const total = data.total_quantity || 1
+
+  return (
+    <div className="card mb">
+      <div className="card-head">
+        <h3>{t('Top-selling products')}</h3>
+        <span className="muted" style={{ margin: 0 }}>{t('Last 30 days')}</span>
+      </div>
+      {slices.length === 0 ? <EmptyState text="No sales in the last 30 days." /> : (
+        <div className="card-pad donut-wrap">
+          <div className="donut-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={slices} dataKey="quantity" nameKey="name" innerRadius="68%" outerRadius="100%"
+                  startAngle={90} endAngle={-270} paddingAngle={1} stroke="none" isAnimationActive>
+                  {slices.map((s) => <Cell key={s.name} fill={s.color} />)}
+                </Pie>
+                <Tooltip formatter={(v, n, p) => [t('{count} sold', { count: v }) + ` · ${money(p.payload.revenue)}`, n]} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="donut-center">
+              <div className="donut-total">{data.total_quantity}</div>
+              <div className="donut-label">{t('cups & items sold')}</div>
+            </div>
+          </div>
+          <ul className="donut-legend">
+            {slices.map((s, i) => (
+              <li key={s.name}>
+                <span className="donut-dot" style={{ background: s.color }} />
+                <span className="donut-name">{i === 0 && data.items.length > 0 ? '🏆 ' : ''}{s.name}</span>
+                <span className="donut-qty">{t('{count} sold', { count: s.quantity })}</span>
+                <span className="donut-pct">{Math.round((s.quantity / total) * 100)}%</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function Dashboard() {
   const { data, loading, error, reload } = useApi('/dashboard')
@@ -66,6 +119,8 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {data.top_products_30_days && <TopProducts data={data.top_products_30_days} />}
 
       <div className="grid grid-main">
         <div className="card table-card">

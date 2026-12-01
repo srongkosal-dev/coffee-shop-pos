@@ -35,6 +35,15 @@ class DashboardController extends Controller
             ];
         }
 
+        // Top-selling products over the last 30 days (donut chart): the top 5, plus "others".
+        $last30 = $this->reports->summary($now->subDays(29)->startOfDay(), $now->endOfDay())['products'];
+        $topProducts = [
+            'items' => $last30->take(5)->values(),
+            'others_quantity' => (int) $last30->slice(5)->sum('quantity'),
+            'others_revenue' => round((float) $last30->slice(5)->sum('revenue'), 2),
+            'total_quantity' => (int) $last30->sum('quantity'),
+        ];
+
         return response()->json(['data' => [
             'today' => [
                 'revenue' => $today['revenue'],
@@ -52,6 +61,7 @@ class DashboardController extends Controller
             'recent_sales' => SaleResource::collection(Sale::with('diningTable', 'user', 'payments.paymentMethod')->latest('id')->take(8)->get()),
             'revenue_last_7_days' => $last7,
             'best_sellers_this_month' => $month['best_sellers'],
+            'top_products_30_days' => $topProducts,
         ]]);
     }
 }
